@@ -14,20 +14,20 @@ Baza danych, REST API i mapa 42 torów żużlowych w Polsce: czynnych, okazjonal
 ---
 
 ## Spis Treści
-1. [Opis Projektu](#-opis-projektu)
-2. [Główne Możliwości GIS](#-główne-możliwości-gis)
-3. [Architektura i Stos Technologiczny](#-architektura-i-stos-technologiczny)
-4. [Struktura Repozytorium](#-struktura-repozytorium)
-5. [Role w Zespole Projektowym](#-role-w-zespole-projektowym)
-6. [Harmonogram Realizacji (Wykres Gantta)](#-harmonogram-realizacji-wykres-gantta)
-7. [Instrukcja Uruchomienia](#-instrukcja-uruchomienia)
+1. [Opis Projektu](#opis-projektu)
+2. [Główne Możliwości GIS](#główne-możliwości-gis)
+3. [Architektura i Stos Technologiczny](#architektura-i-stos-technologiczny)
+4. [Struktura Repozytorium](#struktura-repozytorium)
+5. [Role w Zespole Projektowym](#role-w-zespole-projektowym)
+6. [Harmonogram Realizacji (Wykres Gantta)](#harmonogram-realizacji-wykres-gantta)
+7. [Instrukcja Uruchomienia](#instrukcja-uruchomienia)
    - [Wymagania wstępne](#wymagania-wstępne)
    - [Uruchomienie Lokalne (Python venv)](#opcja-a-uruchomienie-lokalne-python-venv)
    - [Uruchomienie Kontenerowe (Docker & Docker Compose)](#opcja-b-uruchomienie-kontenerowe-docker--docker-compose)
    - [Uruchomienie Testów](#uruchomienie-testów-automatycznych)
-8. [Dokumentacja Endpointów REST API](#-dokumentacja-endpointów-rest-api)
-9. [Integracja z Oprogramowaniem GIS (QGIS)](#-integracja-z-oprogramowaniem-gis-qgis)
-10. [Licencja](#-licencja)
+8. [Dokumentacja Endpointów REST API](#dokumentacja-endpointów-rest-api)
+9. [Integracja z Oprogramowaniem GIS (QGIS)](#integracja-z-oprogramowaniem-gis-qgis)
+10. [Licencja](#licencja)
 
 ---
 
@@ -138,22 +138,22 @@ speedway-gis-api/
 
 Projekt został zrealizowany w modelu interdyscyplinarnego zespołu GIS & Software Engineering:
 
-1. **Inżynier Danych Geoprzestrzennych / ETL (GIS Data Engineer):**
+1. **Inżynier Danych Geoprzestrzennych / ETL (GIS Data Engineer): Mateusz Szewczyk**
    - Pozyskanie, weryfikacja i standaryzacja współrzędnych stadionów żużlowych.
    - Opracowanie geometrii referencyjnych 16 województw Polski.
    - Implementacja potoku ETL (`scripts/import_data.py`) z walidacją typów i konwersją do SQLite/GeoPackage.
 
-2. **Programista Backend & GIS API (Geospatial Backend Developer):**
+2. **Programista Backend & GIS API (Geospatial Backend Developer): Jan Tymiński**
    - Zaprojektowanie architektury REST API w oparciu o FastAPI.
    - Implementacja zapytań przestrzennych w EPSG:2180 oraz złączeń przestrzennych (*Spatial Join*).
    - Opracowanie warstwy buforowania pamięci podręcznej (`src/database.py`).
 
-3. **Analityk Danych Przestrzennych & Kartograf (Spatial Analyst / Cartographer):**
+3. **Analityk Danych Przestrzennych & Kartograf (Spatial Analyst / Cartographer): Filip Sikora**
    - Dobór optymalnych układów współrzędnych (EPSG:4326 vs. EPSG:2180) pod kątem zniekształceń odległości.
    - Walidacja topologiczna geometrii poligonowych (brak luk, brak nakładania się granic).
    - Opracowanie schematu GeoJSON zgodnego z RFC 7946 dla interoperacyjności z QGIS.
 
-4. **Inżynier Jakości & DevOps (DevOps & QA Engineer):**
+4. **Inżynier Jakości & DevOps (DevOps & QA Engineer): Tomasz Piasecki**
    - Opracowanie zestawu testów integracyjnych i asercji geoprzestrzennych w `pytest`.
    - Konfiguracja środowiska kontenerowego (Dockerfile, docker-compose.yaml).
    - Przygotowanie automatycznego potoku Continuous Integration w GitHub Actions.
@@ -162,30 +162,27 @@ Projekt został zrealizowany w modelu interdyscyplinarnego zespołu GIS & Softwa
 
 ##  Harmonogram Realizacji (Wykres Gantta)
 
-Poniższy diagram ilustruje sekwencję i fazy realizacji projektu:
+Prace prowadzono w czterech etapach, podczas czterech dni roboczych: 2.10, 12.10, 9.11 i 6.12.2026.
 
 ```mermaid
 gantt
-    title Harmonogram Prac Projektowych - Speedway GIS API
-    dateFormat  YYYY-MM-DD
-    section Faza 1 - Analiza i Dane GIS
-    Identyfikacja wymogów i specyfikacja API        :done, des1, 2026-10-01, 2026-10-05
-    Pozyskanie współrzędnych torów żużlowych        :done, dat1, 2026-10-06, 2026-10-10
-    Przygotowanie geometrii województw (GeoJSON)    :done, dat2, 2026-10-11, 2026-10-14
-    section Faza 2 - Architektura i ETL
-    Projekt struktury bazy SQLite / GeoPackage      :done, arc1, 2026-10-15, 2026-10-18
-    Implementacja potoku ETL (scripts/import_data.py):done, arc2, 2026-10-19, 2026-10-23
-    Warstwa dostępu do danych i cache (database.py) :done, arc3, 2026-10-24, 2026-10-27
-    section Faza 3 - REST API & Analizy GIS
-    Endpoint powitalny i lista torów (GeoJSON)      :done, api1, 2026-10-28, 2026-10-31
-    Endpoint statystyk ogólnych (/stats)            :done, api2, 2026-11-01, 2026-11-03
-    Wyszukiwanie najbliższego toru (EPSG:2180)      :done, api3, 2026-11-04, 2026-11-07
-    Złączenie przestrzenne (/stats/voivodeships)    :done, api4, 2026-11-08, 2026-11-10
-    section Faza 4 - Testy, DevOps & Dokumentacja
-    Pakiet testów integracyjnych (tests/test_api.py):done, qa1,  2026-11-11, 2026-11-14
-    Konteneryzacja Docker & docker-compose          :done, dev1, 2026-11-15, 2026-11-17
-    Konfiguracja GitHub Actions CI                  :done, dev2, 2026-11-18, 2026-11-20
-    Dokumentacja techniczna i instrukcja wdrożenia  :done, doc1, 2026-11-21, 2026-11-24
+    title Harmonogram prac - Speedway GIS API
+    dateFormat YYYY-MM-DD
+    axisFormat %d.%m
+    tickInterval 1week
+    todayMarker off
+    section Analiza i dane
+    Repozytorium, plan zadań, pierwsze dane :done, a1, 2026-10-02, 1d
+    Zamknięcie zbioru danych                :done, a2, 2026-10-12, 1d
+    section Baza i ETL
+    Pierwsza wersja importu i API           :done, b1, 2026-10-02, 1d
+    Pełny import, baza i API                :done, b2, 2026-11-09, 1d
+    section Praca w GIS
+    Weryfikacja lokalizacji torów           :done, c1, 2026-12-06, 1d
+    Mapy QGIS, strefy Woronoja, bufory      :done, c2, 2026-12-06, 1d
+    section Wdrożenie
+    Docker, testy, konfiguracja CI          :done, d1, 2026-11-09, 1d
+    Publikacja na GitHubie, testy manualne  :done, d2, 2026-12-06, 1d
 ```
 
 ---
@@ -193,7 +190,7 @@ gantt
 ##  Instrukcja Uruchomienia
 
 ### Wymagania wstępne
-- **Python:** Wersja 3.11 lub nowsza (lub zainstalowany **Docker Desktop**)
+- **Python:** Wersja 3.11 lub 3.12 (lub zainstalowany **Docker Desktop**)
 - **Git**
 
 ---
@@ -284,7 +281,7 @@ Te same testy uruchamia GitHub Actions po każdym `push` i `pull request`. Scena
 
 ---
 
-## 📡 Dokumentacja Endpointów REST API
+## Dokumentacja Endpointów REST API
 
 | Metoda | Endpoint | Opis | Przykładowe parametry |
 | :--- | :--- | :--- | :--- |
