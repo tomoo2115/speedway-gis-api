@@ -1,0 +1,43 @@
+﻿id;nazwa;miasto;lat_przed;lon_przed;lat_po;lon_po;przesuniecie_km;zrodlo_lokalizacji;dlugosc_m_w_projekcie;dlugosc_m_zrodlo;pojemnosc_w_projekcie;pojemnosc_zrodlo;url
+1;Stadion Olimpijski;Wrocław;51.1172;17.0997;51.119444;17.096389;0.34;Wikipedia (pl);352.0;352;13675;13675;https://pl.wikipedia.org/wiki/Stadion_Olimpijski_we_Wrocławiu
+2;Stadion im. Alfreda Smoczyka;Leszno;51.83274029010473;16.58563974008398;51.8325;16.585556;0.03;Wikipedia (pl);346.0;346;16700;16700;https://pl.wikipedia.org/wiki/Stadion_im._Alfreda_Smoczyka_w_Lesznie
+3;Motoarena Toruń im. Mariana Rosego;Toruń;53.0185;18.5447;53.018611;18.544722;0.01;Wikipedia (pl);318.0;318;15500;15506;https://pl.wikipedia.org/wiki/Motoarena_Toruń_im._Mariana_Rosego
+4;Arena Częstochowa;Częstochowa;50.8067;19.1203;50.8025;19.153611;2.39;Wikipedia (pl);333.0;373;16350;16850;https://pl.wikipedia.org/wiki/Arena_Częstochowa
+5;Stadion im. Edwarda Jancarza;Gorzów Wielkopolski;52.7325;15.2489;52.720833;15.228056;1.91;Wikipedia (pl);329.0;329;17000;15200;https://pl.wikipedia.org/wiki/Stadion_im._Edwarda_Jancarza_w_Gorzowie_Wielkopolskim
+6;Stadion MOSiR Bystrzyca;Lublin;51.2347;22.5439;51.238881;22.564867;1.53;Wikipedia (pl);324.0;;9818;9818;https://pl.wikipedia.org/wiki/Stadion_MOSiR_Bystrzyca_w_Lublinie
+7;Stadion żużlowy w Grudziądzu;Grudziądz;53.4833;18.7536;53.472778;18.761111;1.27;Wikipedia (pl);323.0;355;8000;8000;https://pl.wikipedia.org/wiki/Stadion_żużlowy_w_Grudziądzu
+8;Stadion żużlowy w Zielonej Górze;Zielona Góra;51.9356;15.5062;51.929581;15.530097;1.77;Wikipedia (pl);331.0;344;15000;14586;https://pl.wikipedia.org/wiki/Stadion_żużlowy_w_Zielonej_Górze
+9;Moto Arena Łódź;Łódź;51.7592;19.456;51.765;19.429722;1.92;Wikipedia (pl);321.0;321;10350;10350;https://pl.wikipedia.org/wiki/Moto_Arena_Łódź
+10;Stadion Miejski w Ostrowie Wielkopolskim;Ostrów Wielkopolski;51.6953;17.8108;51.643056;17.821389;5.85;Wikipedia (pl);327.0;372;12000;10000;https://pl.wikipedia.org/wiki/Stadion_Miejski_w_Ostrowie_Wielkopolskim
+11;Stadion Miejski im. Marszałka Józefa Piłsudskiego;Bydgoszcz;53.1235;18.0084;53.126504;18.023339;1.05;Wikipedia (pl);340.0;348;13500;11000;https://pl.wikipedia.org/wiki/Stadion_Miejski_im._Marszałka_Józefa_Piłsudskiego_w_Bydgoszczy
+12;Stadion MOSiR Krosno;Krosno;49.6964;21.7728;49.696528;21.76625;0.47;Wikipedia (pl);328.0;396;7000;7000;https://pl.wikipedia.org/wiki/Stadion_MOSiR_Krosno
+13;Stadion Miejski w Rybniku;Rybnik;50.0971;18.8536;50.108611;18.548056;21.83;Wikipedia (pl);325.0;;10304;10304;https://pl.wikipedia.org/wiki/Stadion_MOSiR_Rybnik
+14;Stadion Miejski Jaskółcze Gniazdo;Tarnów;50.0121;20.9858;50.008778;20.925;4.36;Wikipedia (pl);330.0;392;11000;14790;https://pl.wikipedia.org/wiki/Stadion_Miejski_Jaskółcze_Gniazdo_w_Tarnowie
+15;Stadion Miejski im. płk. Franciszka Hynka;Gniezno;52.3431;17.5864;52.521389;17.598056;19.84;Wikipedia (pl);337.0;348;9662;9662;https://pl.wikipedia.org/wiki/Stadion_Miejski_im._płk._Franciszka_Hynka_w_Gnieźnie
+16;Stadion Miejski w Rzeszowie;Rzeszów;50.0412;21.9991;50.021472;21.99625;2.2;Wikipedia (pl);335.0;395;12000;11547;https://pl.wikipedia.org/wiki/Stadion_Miejski_„Stal”_w_Rzeszowie
+17;Stadion im. Zbigniewa Podleckiego;Gdańsk;54.352;18.6466;54.346111;18.671389;1.73;Wikipedia (pl);326.0;349;10000;10000;https://pl.wikipedia.org/wiki/Stadion_im._Zbigniewa_Podleckiego_w_Gdańsku
+18;Stadion im. Mariana Spychały;Opole;50.6751;17.9213;50.65975;17.959528;3.19;Wikipedia (pl);321.0;321;7000;9000;https://pl.wikipedia.org/wiki/Stadion_im._Mariana_Spychały_w_Opolu
+19;Stadion Polonii Piła;Piła;53.1515;16.7379;53.155361;16.752639;1.07;Wikipedia (pl);332.0;348.8;8000;12000;https://pl.wikipedia.org/wiki/Stadion_Polonii_Piła
+20;Stadion im. Floriana Kapały;Rawicz;51.5742;16.8622;51.616306;16.836556;5.01;Wikipedia (pl);329.0;330;6000;7000;https://pl.wikipedia.org/wiki/Stadion_im._Floriana_Kapały_w_Rawiczu
+21;Stadion Skałka im. Pawła Waloszka;Świętochłowice;50.2989;18.9653;50.300833;18.92;3.22;Wikipedia (pl);315.0;373;8000;26000;https://pl.wikipedia.org/wiki/Stadion_Skałka_im._Pawła_Waloszka_w_Świętochłowicach
+22;Stadion Golęcin;Poznań;52.4069;16.8853;52.42725;16.888167;2.27;Wikipedia (pl);338.0;370;5000;8275;https://pl.wikipedia.org/wiki/Stadion_Golęcin_w_Poznaniu_(piłkarsko-żużlowy)
+23;Stadion Wandy;Kraków;50.0647;20.0164;50.084167;20.045833;3.02;Wikipedia (pl);322.0;389.5;4000;8000;https://pl.wikipedia.org/wiki/Stadion_Wandy_Kraków
+24;Stadion Narodowy im. Kazimierza Górskiego;Warszawa;52.2394;21.0458;52.239444;21.045556;0.02;Wikipedia (pl);320.0;271;58000;58580;https://pl.wikipedia.org/wiki/Stadion_Narodowy_im._Kazimierza_Górskiego_w_Warszawie
+25;Stadion Śląski;Chorzów;50.2658;18.9536;50.288333;18.973611;2.88;Wikipedia (pl);351.0;;55000;54378;https://pl.wikipedia.org/wiki/Stadion_Śląski
+26;Stadion Gwardii Warszawa;Warszawa;52.2297;21.0122;52.199056;20.991917;3.68;Wikipedia (pl);325.0;383;5000;9000;https://pl.wikipedia.org/wiki/Stadion_Gwardii_Warszawa
+27;Stadion Miejski przy ul. Sportowej;Toruń;53.0138;18.5984;53.0138;18.5984;0.0;przybliżona;320.0;;10000;;
+28;Stadion KS Apator im. Mariana Rosego;Toruń;53.0156;18.6012;53.015422;18.562411;2.59;Wikipedia (pl);318.0;333;12000;18000;https://pl.wikipedia.org/wiki/Stadion_KS_Apator_im._Mariana_Rosego_w_Toruniu
+29;Stadion Miasta Mysłowic;Mysłowice;50.2158;19.1653;50.2158;19.1653;0.0;przybliżona;310.0;;5000;;
+30;Stadion Jutrzenki Kraków;Kraków;50.0575;19.9472;50.064167;19.915417;2.39;Wikipedia (pl);315.0;;4000;;https://pl.wikipedia.org/wiki/Stadion_Jutrzenki_Kraków
+31;Stadion miniżużlowy im. Bogusława Nowaka i Janusza Woźnego;Wawrów;52.6453;15.3742;52.74211;15.29593;11.99;OpenStreetMap;80.0;;500;;https://www.openstreetmap.org/way/203138838
+32;Stadion miniżużlowy Częstochowa;Częstochowa;50.8118;19.1203;50.794722;19.171389;4.06;Wikipedia (pl);75.0;;400;;https://pl.wikipedia.org/wiki/Stadion_miniżużlowy_w_Częstochowie
+33;Tor miniżużlowy UKS Speedway Rędziny;Rędziny;50.8356;19.1489;50.8356;19.1489;0.0;przybliżona;70.0;;300;;
+34;Stadion miniżużlowy im. Mieczysława Połukarda;Bydgoszcz;53.1245;18.0095;53.1245;18.0095;0.0;przybliżona;85.0;;600;;
+35;Stadion Cracovii;Kraków;50.0625;19.9503;50.058056;19.919722;2.24;Wikipedia (pl);320.0;;5000;;https://pl.wikipedia.org/wiki/Stadion_Cracovii
+36;Stadion Sokoła Poznań;Poznań;52.4025;16.8903;52.4025;16.8903;0.0;przybliżona;325.0;;4000;;
+37;Stadion Wisły Kraków;Kraków;50.0639;19.9514;50.062222;19.911111;2.88;Wikipedia (pl);318.0;;5000;1800;https://pl.wikipedia.org/wiki/Stadion_Wisły_Kraków_(1922)
+38;Stadion Helenów Łódź;Łódź;51.7603;19.457;51.780947;19.468578;2.43;Wikipedia (pl);322.0;;4000;;https://pl.wikipedia.org/wiki/Park_Helenów_w_Łodzi
+39;Stadion Dynasy Warszawa;Warszawa;52.2308;21.0133;52.238889;21.022778;1.11;Wikipedia (pl);315.0;;4000;;https://pl.wikipedia.org/wiki/Dynasy
+40;Stadion Legii Warszawa;Warszawa;52.2319;21.0144;52.220278;21.040556;2.2;Wikipedia (pl);320.0;;5000;;https://pl.wikipedia.org/wiki/Stadion_Wojska_Polskiego_w_Warszawie
+41;Stadion Arkonii Szczecin;Szczecin;53.4285;14.5528;53.46069;14.511598;4.5;Wikipedia (pl);318.0;;4000;9000;https://pl.wikipedia.org/wiki/Stadion_Arkonii_Szczecin
+42;Stadion AKS Chorzów;Chorzów;50.2669;18.9547;50.29075;18.966167;2.77;Wikipedia (pl);320.0;;4000;8000;https://pl.wikipedia.org/wiki/Stadion_AKS-u_Chorzów
