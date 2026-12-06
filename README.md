@@ -1,4 +1,4 @@
-# Speedway GIS API 🏍️📍
+# Speedway GIS API 
 
 [![Python Version](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115.0-009688.svg?logo=fastapi)](https://fastapi.tiangolo.com)
@@ -31,7 +31,7 @@ Baza danych, REST API i mapa 42 torów żużlowych w Polsce: czynnych, okazjonal
 
 ---
 
-## 🎯 Opis Projektu
+##  Opis Projektu
 
 Sport żużlowy (speedway) to jedna z najpopularniejszych dyscyplin motorowych w Polsce, skupiająca co tydzień dziesiątki tysięcy kibiców na stadionach. **Speedway GIS API**:
 - Gromadzi współrzędne i parametry torów (klub, liga, status, pojemność, długość toru). Źródło każdej lokalizacji zapisano w atrybucie `zrodlo_lokalizacji`; 5 obiektów bez potwierdzonego źródła ma wartość `przybliżona`. Porównanie ze źródłami: [docs/weryfikacja_danych.csv](docs/weryfikacja_danych.csv).
@@ -42,7 +42,7 @@ Sport żużlowy (speedway) to jedna z najpopularniejszych dyscyplin motorowych w
 
 ---
 
-## 🛰️ Główne Możliwości GIS
+##  Główne Możliwości GIS
 
 1. **Układy Odniesienia i Projekcje Kartograficzne:**
    - **EPSG:4326 (WGS 84):** Globalny układ elipsoidalny stosowany do reprezentacji geometrii wejściowych, wyjściowych GeoJSON oraz integracji z bibliotekami webowymi (Leaflet, MapLibre, OpenLayers).
@@ -61,7 +61,7 @@ Sport żużlowy (speedway) to jedna z najpopularniejszych dyscyplin motorowych w
 
 ---
 
-## 📍 Dostępność torów ligowych
+##  Dostępność torów ligowych
 
 ![Strefy Woronoja i bufory 25 i 50 km wokół torów ligowych](qgis/strefy_dostepnosci.png)
 
@@ -73,7 +73,7 @@ Analiza obejmuje 23 czynne tory ligowe, bez miniżużla:
 
 ---
 
-## 🛠️ Architektura i Stos Technologiczny
+##  Architektura i Stos Technologiczny
 
 - **Język programowania:** Python 3.11 / 3.12
 - **Framework API:** [FastAPI 0.115.0](https://fastapi.tiangolo.com) z serwerem asynchronicznym [Uvicorn 0.30.6](https://www.uvicorn.org/)
@@ -89,7 +89,7 @@ Analiza obejmuje 23 czynne tory ligowe, bez miniżużla:
 
 ---
 
-## 📂 Struktura Repozytorium
+##  Struktura Repozytorium
 
 ```text
 speedway-gis-api/
@@ -134,7 +134,7 @@ speedway-gis-api/
 
 ---
 
-## 👥 Role w Zespole Projektowym
+##  Role w Zespole Projektowym
 
 Projekt został zrealizowany w modelu interdyscyplinarnego zespołu GIS & Software Engineering:
 
@@ -160,7 +160,7 @@ Projekt został zrealizowany w modelu interdyscyplinarnego zespołu GIS & Softwa
 
 ---
 
-## 📅 Harmonogram Realizacji (Wykres Gantta)
+##  Harmonogram Realizacji (Wykres Gantta)
 
 Poniższy diagram ilustruje sekwencję i fazy realizacji projektu:
 
@@ -190,7 +190,7 @@ gantt
 
 ---
 
-## 🚀 Instrukcja Uruchomienia
+##  Instrukcja Uruchomienia
 
 ### Wymagania wstępne
 - **Python:** Wersja 3.11 lub nowsza (lub zainstalowany **Docker Desktop**)
@@ -486,7 +486,7 @@ curl -X GET "http://localhost:8000/stats/voivodeships"
 
 ---
 
-## 🗺️ Integracja z Oprogramowaniem GIS (QGIS)
+##  Integracja z Oprogramowaniem GIS (QGIS)
 
 **Gotowy projekt:** otwórz `qgis/speedway-gis.qgz`. Zawiera warstwę torów (symbol według statusu), kartogram województw z liczbą torów liczoną wyrażeniem `overlay_contains` a także tory ligowe ze stylem według ligi, strefy Woronoja i bufory. Zestawy warstw przełącza się ikoną oka w panelu warstw (motywy „Tory i województwa" oraz „Strefy i dostępność"). Dwa układy wydruku A4 są w `Projekt -> Układy wydruku`.
 
@@ -505,7 +505,7 @@ Dane można też wczytać ręcznie:
 
 ---
 
-## 📜 Licencja
+##  Licencja
 
 Projekt jest udostępniony na licencji **MIT License**. Szczegółowe postanowienia znajdują się w pliku licencyjnym.
 
