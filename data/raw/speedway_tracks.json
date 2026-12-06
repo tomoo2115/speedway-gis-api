@@ -7,9 +7,10 @@
     "miasto": "Wrocław",
     "dlugosc_m": 352.0,
     "pojemnosc": 13675,
-    "lat": 51.1172,
-    "lon": 17.0997,
-    "status": "czynny"
+    "lat": 51.119444,
+    "lon": 17.096389,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 2,
@@ -19,9 +20,10 @@
     "miasto": "Leszno",
     "dlugosc_m": 346.0,
     "pojemnosc": 16700,
-    "lat": 51.83274029010473,
-    "lon": 16.58563974008398,
-    "status": "czynny"
+    "lat": 51.8325,
+    "lon": 16.585556,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 3,
@@ -31,9 +33,10 @@
     "miasto": "Toruń",
     "dlugosc_m": 318.0,
     "pojemnosc": 15500,
-    "lat": 53.0185,
-    "lon": 18.5447,
-    "status": "czynny"
+    "lat": 53.018611,
+    "lon": 18.544722,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 4,
@@ -43,9 +46,10 @@
     "miasto": "Częstochowa",
     "dlugosc_m": 333.0,
     "pojemnosc": 16350,
-    "lat": 50.8067,
-    "lon": 19.1203,
-    "status": "czynny"
+    "lat": 50.8025,
+    "lon": 19.153611,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 5,
@@ -55,9 +59,10 @@
     "miasto": "Gorzów Wielkopolski",
     "dlugosc_m": 329.0,
     "pojemnosc": 17000,
-    "lat": 52.7325,
-    "lon": 15.2489,
-    "status": "czynny"
+    "lat": 52.720833,
+    "lon": 15.228056,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 6,
@@ -67,9 +72,10 @@
     "miasto": "Lublin",
     "dlugosc_m": 324.0,
     "pojemnosc": 9818,
-    "lat": 51.2347,
-    "lon": 22.5439,
-    "status": "czynny"
+    "lat": 51.238881,
+    "lon": 22.564867,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 7,
@@ -79,9 +85,10 @@
     "miasto": "Grudziądz",
     "dlugosc_m": 323.0,
     "pojemnosc": 8000,
-    "lat": 53.4833,
-    "lon": 18.7536,
-    "status": "czynny"
+    "lat": 53.472778,
+    "lon": 18.761111,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 8,
@@ -91,9 +98,10 @@
     "miasto": "Zielona Góra",
     "dlugosc_m": 331.0,
     "pojemnosc": 15000,
-    "lat": 51.9356,
-    "lon": 15.5062,
-    "status": "czynny"
+    "lat": 51.929581,
+    "lon": 15.530097,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 9,
@@ -103,9 +111,10 @@
     "miasto": "Łódź",
     "dlugosc_m": 321.0,
     "pojemnosc": 10350,
-    "lat": 51.7592,
-    "lon": 19.456,
-    "status": "czynny"
+    "lat": 51.765,
+    "lon": 19.429722,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 10,
@@ -115,9 +124,10 @@
     "miasto": "Ostrów Wielkopolski",
     "dlugosc_m": 327.0,
     "pojemnosc": 12000,
-    "lat": 51.6953,
-    "lon": 17.8108,
-    "status": "czynny"
+    "lat": 51.643056,
+    "lon": 17.821389,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 11,
@@ -127,9 +137,10 @@
     "miasto": "Bydgoszcz",
     "dlugosc_m": 340.0,
     "pojemnosc": 13500,
-    "lat": 53.1235,
-    "lon": 18.0084,
-    "status": "czynny"
+    "lat": 53.126504,
+    "lon": 18.023339,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 12,
@@ -139,9 +150,10 @@
     "miasto": "Krosno",
     "dlugosc_m": 328.0,
     "pojemnosc": 7000,
-    "lat": 49.6964,
-    "lon": 21.7728,
-    "status": "czynny"
+    "lat": 49.696528,
+    "lon": 21.76625,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 13,
@@ -151,9 +163,10 @@
     "miasto": "Rybnik",
     "dlugosc_m": 325.0,
     "pojemnosc": 10304,
-    "lat": 50.0971,
-    "lon": 18.8536,
-    "status": "czynny"
+    "lat": 50.108611,
+    "lon": 18.548056,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 14,
@@ -163,9 +176,10 @@
     "miasto": "Tarnów",
     "dlugosc_m": 330.0,
     "pojemnosc": 11000,
-    "lat": 50.0121,
-    "lon": 20.9858,
-    "status": "czynny"
+    "lat": 50.008778,
+    "lon": 20.925,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 15,
@@ -175,9 +189,10 @@
     "miasto": "Gniezno",
     "dlugosc_m": 337.0,
     "pojemnosc": 9662,
-    "lat": 52.3431,
-    "lon": 17.5864,
-    "status": "czynny"
+    "lat": 52.521389,
+    "lon": 17.598056,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 16,
@@ -187,9 +202,10 @@
     "miasto": "Rzeszów",
     "dlugosc_m": 335.0,
     "pojemnosc": 12000,
-    "lat": 50.0412,
-    "lon": 21.9991,
-    "status": "czynny"
+    "lat": 50.021472,
+    "lon": 21.99625,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 17,
@@ -199,9 +215,10 @@
     "miasto": "Gdańsk",
     "dlugosc_m": 326.0,
     "pojemnosc": 10000,
-    "lat": 54.352,
-    "lon": 18.6466,
-    "status": "czynny"
+    "lat": 54.346111,
+    "lon": 18.671389,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 18,
@@ -211,21 +228,23 @@
     "miasto": "Opole",
     "dlugosc_m": 321.0,
     "pojemnosc": 7000,
-    "lat": 50.6751,
-    "lon": 17.9213,
-    "status": "czynny"
+    "lat": 50.65975,
+    "lon": 17.959528,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 19,
-    "nazwa_stadionu": "Stadion Polongitudeii Piła",
+    "nazwa_stadionu": "Stadion Polonii Piła",
     "klub": "Polonia Piła",
     "liga": "2. Liga Żużlowa",
     "miasto": "Piła",
     "dlugosc_m": 332.0,
     "pojemnosc": 8000,
-    "lat": 53.1515,
-    "lon": 16.7379,
-    "status": "czynny"
+    "lat": 53.155361,
+    "lon": 16.752639,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 20,
@@ -235,9 +254,10 @@
     "miasto": "Rawicz",
     "dlugosc_m": 329.0,
     "pojemnosc": 6000,
-    "lat": 51.5742,
-    "lon": 16.8622,
-    "status": "czynny"
+    "lat": 51.616306,
+    "lon": 16.836556,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 21,
@@ -247,9 +267,10 @@
     "miasto": "Świętochłowice",
     "dlugosc_m": 315.0,
     "pojemnosc": 8000,
-    "lat": 50.2989,
-    "lon": 18.9653,
-    "status": "czynny"
+    "lat": 50.300833,
+    "lon": 18.92,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 22,
@@ -259,9 +280,10 @@
     "miasto": "Poznań",
     "dlugosc_m": 338.0,
     "pojemnosc": 5000,
-    "lat": 52.4069,
-    "lon": 16.8853,
-    "status": "czynny"
+    "lat": 52.42725,
+    "lon": 16.888167,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 23,
@@ -271,33 +293,36 @@
     "miasto": "Kraków",
     "dlugosc_m": 322.0,
     "pojemnosc": 4000,
-    "lat": 50.0647,
-    "lon": 20.0164,
-    "status": "czynny"
+    "lat": 50.084167,
+    "lon": 20.045833,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 24,
     "nazwa_stadionu": "Stadion Narodowy im. Kazimierza Górskiego",
-    "klub": "brak stałego clubu",
+    "klub": "brak stałego klubu",
     "liga": "obiekty okazjonalne (SGP, SEC)",
     "miasto": "Warszawa",
     "dlugosc_m": 320.0,
     "pojemnosc": 58000,
-    "lat": 52.2394,
-    "lon": 21.0458,
-    "status": "okazjonalny"
+    "lat": 52.239444,
+    "lon": 21.045556,
+    "status": "okazjonalny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 25,
     "nazwa_stadionu": "Stadion Śląski",
-    "klub": "brak stałego clubu",
+    "klub": "brak stałego klubu",
     "liga": "obiekty historyczne (SEC, SGP)",
     "miasto": "Chorzów",
     "dlugosc_m": 351.0,
     "pojemnosc": 55000,
-    "lat": 50.2658,
-    "lon": 18.9536,
-    "status": "historyczny"
+    "lat": 50.288333,
+    "lon": 18.973611,
+    "status": "historyczny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 26,
@@ -307,9 +332,10 @@
     "miasto": "Warszawa",
     "dlugosc_m": 325.0,
     "pojemnosc": 5000,
-    "lat": 52.2297,
-    "lon": 21.0122,
-    "status": "historyczny"
+    "lat": 52.199056,
+    "lon": 20.991917,
+    "status": "historyczny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 27,
@@ -321,7 +347,8 @@
     "pojemnosc": 10000,
     "lat": 53.0138,
     "lon": 18.5984,
-    "status": "nieistniejący"
+    "status": "nieistniejący",
+    "zrodlo_lokalizacji": "przybliżona"
   },
   {
     "id": 28,
@@ -331,9 +358,10 @@
     "miasto": "Toruń",
     "dlugosc_m": 318.0,
     "pojemnosc": 12000,
-    "lat": 53.0156,
-    "lon": 18.6012,
-    "status": "nieistniejący"
+    "lat": 53.015422,
+    "lon": 18.562411,
+    "status": "nieistniejący",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 29,
@@ -345,7 +373,8 @@
     "pojemnosc": 5000,
     "lat": 50.2158,
     "lon": 19.1653,
-    "status": "nieistniejący"
+    "status": "nieistniejący",
+    "zrodlo_lokalizacji": "przybliżona"
   },
   {
     "id": 30,
@@ -355,9 +384,10 @@
     "miasto": "Kraków",
     "dlugosc_m": 315.0,
     "pojemnosc": 4000,
-    "lat": 50.0575,
-    "lon": 19.9472,
-    "status": "nieistniejący"
+    "lat": 50.064167,
+    "lon": 19.915417,
+    "status": "nieistniejący",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 31,
@@ -367,9 +397,10 @@
     "miasto": "Wawrów",
     "dlugosc_m": 80.0,
     "pojemnosc": 500,
-    "lat": 52.6453,
-    "lon": 15.3742,
-    "status": "czynny"
+    "lat": 52.74211,
+    "lon": 15.29593,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "OpenStreetMap"
   },
   {
     "id": 32,
@@ -379,9 +410,10 @@
     "miasto": "Częstochowa",
     "dlugosc_m": 75.0,
     "pojemnosc": 400,
-    "lat": 50.8118,
-    "lon": 19.1203,
-    "status": "czynny"
+    "lat": 50.794722,
+    "lon": 19.171389,
+    "status": "czynny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 33,
@@ -393,7 +425,8 @@
     "pojemnosc": 300,
     "lat": 50.8356,
     "lon": 19.1489,
-    "status": "czynny"
+    "status": "czynny",
+    "zrodlo_lokalizacji": "przybliżona"
   },
   {
     "id": 34,
@@ -405,7 +438,8 @@
     "pojemnosc": 600,
     "lat": 53.1245,
     "lon": 18.0095,
-    "status": "czynny"
+    "status": "czynny",
+    "zrodlo_lokalizacji": "przybliżona"
   },
   {
     "id": 35,
@@ -415,9 +449,10 @@
     "miasto": "Kraków",
     "dlugosc_m": 320.0,
     "pojemnosc": 5000,
-    "lat": 50.0625,
-    "lon": 19.9503,
-    "status": "historyczny"
+    "lat": 50.058056,
+    "lon": 19.919722,
+    "status": "historyczny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 36,
@@ -429,7 +464,8 @@
     "pojemnosc": 4000,
     "lat": 52.4025,
     "lon": 16.8903,
-    "status": "historyczny"
+    "status": "historyczny",
+    "zrodlo_lokalizacji": "przybliżona"
   },
   {
     "id": 37,
@@ -439,9 +475,10 @@
     "miasto": "Kraków",
     "dlugosc_m": 318.0,
     "pojemnosc": 5000,
-    "lat": 50.0639,
-    "lon": 19.9514,
-    "status": "historyczny"
+    "lat": 50.062222,
+    "lon": 19.911111,
+    "status": "historyczny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 38,
@@ -451,9 +488,10 @@
     "miasto": "Łódź",
     "dlugosc_m": 322.0,
     "pojemnosc": 4000,
-    "lat": 51.7603,
-    "lon": 19.457,
-    "status": "historyczny"
+    "lat": 51.780947,
+    "lon": 19.468578,
+    "status": "historyczny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 39,
@@ -463,9 +501,10 @@
     "miasto": "Warszawa",
     "dlugosc_m": 315.0,
     "pojemnosc": 4000,
-    "lat": 52.2308,
-    "lon": 21.0133,
-    "status": "historyczny"
+    "lat": 52.238889,
+    "lon": 21.022778,
+    "status": "historyczny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 40,
@@ -475,9 +514,10 @@
     "miasto": "Warszawa",
     "dlugosc_m": 320.0,
     "pojemnosc": 5000,
-    "lat": 52.2319,
-    "lon": 21.0144,
-    "status": "historyczny"
+    "lat": 52.220278,
+    "lon": 21.040556,
+    "status": "historyczny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 41,
@@ -487,9 +527,10 @@
     "miasto": "Szczecin",
     "dlugosc_m": 318.0,
     "pojemnosc": 4000,
-    "lat": 53.4285,
-    "lon": 14.5528,
-    "status": "historyczny"
+    "lat": 53.46069,
+    "lon": 14.511598,
+    "status": "historyczny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
   {
     "id": 42,
@@ -499,8 +540,9 @@
     "miasto": "Chorzów",
     "dlugosc_m": 320.0,
     "pojemnosc": 4000,
-    "lat": 50.2669,
-    "lon": 18.9547,
-    "status": "historyczny"
+    "lat": 50.29075,
+    "lon": 18.966167,
+    "status": "historyczny",
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   }
 ]

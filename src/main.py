@@ -12,19 +12,32 @@ Kolejność tras (rozwiązanie problemu routingu 422):
   4. GET /tracks/{track_id}
   5. GET /stats
   6. GET /stats/voivodeships
+  7. GET /voivodeships    (granice województw dla mapy WWW)
+  8. GET /mapa            (interaktywna mapa i wykresy)
 """
 
 import json
 import logging
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 import geopandas as gpd
 from shapely.geometry import Point
 
-from src.database import get_tracks_gdf, get_voivodeships_gdf
+from src.database import get_tracks_gdf, get_voivodeships_gdf, get_voivodeships_geojson
+from src.schemas import (
+    GeoJSONFeature,
+    GeoJSONFeatureCollection,
+    NearestTrackResponse,
+    StatsResponse,
+    TrackProperties,
+    VoivodeshipsResponse,
+)
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 logger = logging.getLogger("Speedway_API")
 logging.basicConfig(
@@ -43,10 +56,14 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+def track_properties(row: Any) -> Dict[str, Any]:
+    """Zamienia wiersz GeoDataFrame na słownik atrybutów zgodny ze schematem TrackProperties."""
+    return TrackProperties(**{k: row[k] for k in TrackProperties.model_fields}).model_dump()
 
 
 # =====================================================================
@@ -64,6 +81,7 @@ def root() -> Dict[str, Any]:
         "description": "Geoprzestrzenne API do zarządzania i analizy stadionów żużlowych w Polsce",
         "version": "1.0.0",
         "status": "online",
+        "map": "/mapa",
         "documentation": {
             "swagger_ui": "/docs",
             "redoc": "/redoc",
@@ -75,7 +93,9 @@ def root() -> Dict[str, Any]:
             "GET /tracks/nearest": "Wyszukiwanie najbliższego toru wg metrycznego układu EPSG:2180 (PUWG 1992)",
             "GET /tracks/{track_id}": "Pobieranie pojedynczego stadionu wg identyfikatora ID",
             "GET /stats": "Statystyki techniczne i organizacyjne torów",
-            "GET /stats/voivodeships": "Złączenie przestrzenne (spatial join) punktów torów z województwami"
+            "GET /stats/voivodeships": "Złączenie przestrzenne (spatial join) punktów torów z województwami",
+            "GET /voivodeships": "Uproszczone granice województw z liczbą torów (GeoJSON)",
+            "GET /mapa": "Interaktywna mapa i wykresy"
         }
     }
 
@@ -87,7 +107,7 @@ def root() -> Dict[str, Any]:
     "/tracks",
     summary="Pobieranie torów w formacie GeoJSON",
     tags=["Tory Żużlowe"],
-    response_class=JSONResponse
+    response_model=GeoJSONFeatureCollection
 )
 def get_tracks(
     league: Optional[str] = Query(
@@ -100,6 +120,7 @@ def get_tracks(
     ),
     min_capacity: Optional[int] = Query(
         None,
+        ge=0,
         description="Minimalna pojemność stadionu"
     )
 ) -> JSONResponse:
@@ -127,7 +148,10 @@ def get_tracks(
         gdf = gdf[gdf["pojemnosc"] >= int(min_capacity)]
 
     # Serializacja do standardu GeoJSON
-    geojson_dict = json.loads(gdf.to_json(drop_id=False))
+    # Identyfikator obiektu GeoJSON = atrybut 'id' (a nie numer wiersza)
+    geojson_dict = json.loads(gdf.to_json())
+    for feature in geojson_dict["features"]:
+        feature["id"] = feature["properties"]["id"]
     return JSONResponse(content=geojson_dict)
 
 
@@ -137,13 +161,15 @@ def get_tracks(
 # =====================================================================
 @app.get(
     "/tracks/nearest",
-    summary="Wyszukiwanie najbliższego toru żużlowego",
-    tags=["Analizy Przestrzenne"]
+    summary="Wyszukiwanie najbliższych torów żużlowych",
+    tags=["Analizy Przestrzenne"],
+    response_model=NearestTrackResponse
 )
 def get_nearest_track(
     lat: float = Query(..., ge=-90.0, le=90.0, description="Szerokość geograficzna (WGS84, stopnie)"),
     lon: float = Query(..., ge=-180.0, le=180.0, description="Długość geograficzna (WGS84, stopnie)"),
-    only_active: bool = Query(False, description="Czy uwzględniać wyłącznie obiekty o statusie 'czynny'")
+    only_active: bool = Query(False, description="Czy uwzględniać wyłącznie obiekty o statusie 'czynny'"),
+    limit: int = Query(1, ge=1, le=10, description="Liczba najbliższych torów do zwrócenia")
 ) -> Dict[str, Any]:
     """
     Wyszukuje stadion żużlowy położony najbliżej podanego punktu odniesienia (lat, lon).
@@ -173,25 +199,13 @@ def get_nearest_track(
 
     # 3. Obliczenie odległości euklidesowych w metrach
     distances_m = tracks_2180.geometry.distance(user_point_2180)
-    nearest_idx = distances_m.idxmin()
+    nearest = distances_m.nsmallest(limit)
+    distance_m = float(nearest.iloc[0])
 
-    distance_m = float(distances_m.loc[nearest_idx])
-    distance_km = round(distance_m / 1000.0, 2)
-
-    nearest_row = gdf.loc[nearest_idx]
-
-    track_data = {
-        "id": int(nearest_row["id"]),
-        "nazwa_stadionu": str(nearest_row["nazwa_stadionu"]),
-        "klub": str(nearest_row["klub"]),
-        "liga": str(nearest_row["liga"]),
-        "miasto": str(nearest_row["miasto"]),
-        "dlugosc_m": float(nearest_row["dlugosc_m"]),
-        "pojemnosc": int(nearest_row["pojemnosc"]),
-        "lat": float(nearest_row["lat"]),
-        "lon": float(nearest_row["lon"]),
-        "status": str(nearest_row["status"])
-    }
+    nearest_tracks = [
+        {**track_properties(gdf.loc[idx]), "distance_km": round(float(dist) / 1000.0, 2)}
+        for idx, dist in nearest.items()
+    ]
 
     return {
         "query_point": {
@@ -199,8 +213,9 @@ def get_nearest_track(
             "lon": lon,
             "crs": "EPSG:4326"
         },
-        "nearest_track": track_data,
-        "distance_km": distance_km,
+        "nearest_track": track_properties(gdf.loc[nearest.index[0]]),
+        "nearest_tracks": nearest_tracks,
+        "distance_km": round(distance_m / 1000.0, 2),
         "distance_meters": round(distance_m, 2),
         "projected_crs": "EPSG:2180 (PUWG 1992)"
     }
@@ -212,7 +227,8 @@ def get_nearest_track(
 @app.get(
     "/tracks/{track_id}",
     summary="Pobieranie pojedynczego toru wg identyfikatora",
-    tags=["Tory Żużlowe"]
+    tags=["Tory Żużlowe"],
+    response_model=GeoJSONFeature
 )
 def get_track_by_id(track_id: int) -> Dict[str, Any]:
     """Pobiera pojedynczy stadion żużlowy na podstawie jego identyfikatora ID lub zwraca 404."""
@@ -233,18 +249,7 @@ def get_track_by_id(track_id: int) -> Dict[str, Any]:
             "type": "Point",
             "coordinates": [float(row["lon"]), float(row["lat"])]
         },
-        "properties": {
-            "id": int(row["id"]),
-            "nazwa_stadionu": str(row["nazwa_stadionu"]),
-            "klub": str(row["klub"]),
-            "liga": str(row["liga"]),
-            "miasto": str(row["miasto"]),
-            "dlugosc_m": float(row["dlugosc_m"]),
-            "pojemnosc": int(row["pojemnosc"]),
-            "lat": float(row["lat"]),
-            "lon": float(row["lon"]),
-            "status": str(row["status"])
-        }
+        "properties": track_properties(row)
     }
 
 
@@ -254,7 +259,8 @@ def get_track_by_id(track_id: int) -> Dict[str, Any]:
 @app.get(
     "/stats",
     summary="Statystyki ogólne torów żużlowych",
-    tags=["Statystyki"]
+    tags=["Statystyki"],
+    response_model=StatsResponse
 )
 def get_stats() -> Dict[str, Any]:
     """
@@ -310,7 +316,8 @@ def get_stats() -> Dict[str, Any]:
 @app.get(
     "/stats/voivodeships",
     summary="Zliczenie torów w podziale na województwa (Spatial Join)",
-    tags=["Analizy Przestrzenne"]
+    tags=["Analizy Przestrzenne"],
+    response_model=VoivodeshipsResponse
 )
 def get_voivodeships_stats() -> Dict[str, Any]:
     """
@@ -367,3 +374,25 @@ def get_voivodeships_stats() -> Dict[str, Any]:
         "total_assigned_tracks": total_assigned_tracks,
         "data": results
     }
+
+
+# =====================================================================
+# 7. GET /voivodeships - Granice województw dla mapy WWW
+# =====================================================================
+@app.get(
+    "/voivodeships",
+    summary="Granice województw z liczbą torów (GeoJSON)",
+    tags=["Analizy Przestrzenne"]
+)
+def get_voivodeships() -> Response:
+    """Zwraca granice województw uproszczone do wyświetlania (300 m) z atrybutem 'liczba_torow'."""
+    return Response(content=get_voivodeships_geojson(), media_type="application/geo+json")
+
+
+# =====================================================================
+# 8. GET /mapa - Interaktywna mapa i wykresy
+# =====================================================================
+@app.get("/mapa", summary="Interaktywna mapa i wykresy", tags=["Wizualizacja"])
+def get_map() -> FileResponse:
+    """Strona HTML (Leaflet), która pobiera wszystkie dane z endpointów tego API."""
+    return FileResponse(STATIC_DIR / "mapa.html", media_type="text/html")

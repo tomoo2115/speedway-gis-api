@@ -4,10 +4,12 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115.0-009688.svg?logo=fastapi)](https://fastapi.tiangolo.com)
 [![GeoPandas](https://img.shields.io/badge/GeoPandas-1.0.1-green.svg)](https://geopandas.org/)
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED.svg?logo=docker)](https://www.docker.com/)
-[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen.svg?logo=githubactions)](https://github.com)
+[![CI](https://github.com/tomoo2115/speedway-gis-api/actions/workflows/ci.yml/badge.svg)](https://github.com/tomoo2115/speedway-gis-api/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Kompletny, akademicki projekt geoprzestrzenny REST API służący do zarządzania danymi, zaawansowanej analizy przestrzennej oraz udostępniania lokalizacji i parametrów technicznych stadionów żużlowych w Polsce.
+Baza danych, REST API i mapa 42 torów żużlowych w Polsce: czynnych, okazjonalnych i historycznych.
+
+![Mapa torów żużlowych w Polsce wykonana w QGIS](qgis/mapa_torow.png)
 
 ---
 
@@ -31,11 +33,12 @@ Kompletny, akademicki projekt geoprzestrzenny REST API służący do zarządzani
 
 ## 🎯 Opis Projektu
 
-Sport żużlowy (speedway) to jedna z najpopularniejszych dyscyplin motorowych w Polsce, skupiająca co tydzień dziesiątki tysięcy kibiców na stadionach. **Speedway GIS API** stanowi profesjonalne narzędzie inżynierii danych geoprzestrzennych, które:
-- Agreguje zweryfikowane współrzędne geograficzne i parametry techniczne (pojemność, długość toru, rodzaj nawierzchni, rok otwarcia) stadionów żużlowych w Polsce.
+Sport żużlowy (speedway) to jedna z najpopularniejszych dyscyplin motorowych w Polsce, skupiająca co tydzień dziesiątki tysięcy kibiców na stadionach. **Speedway GIS API**:
+- Gromadzi współrzędne i parametry torów (klub, liga, status, pojemność, długość toru). Źródło każdej lokalizacji zapisano w atrybucie `zrodlo_lokalizacji`; 5 obiektów bez potwierdzonego źródła ma wartość `przybliżona`. Porównanie ze źródłami: [docs/weryfikacja_danych.csv](docs/weryfikacja_danych.csv).
 - Udostępnia dane w międzynarodowym formacie **RFC 7946 GeoJSON FeatureCollection**.
-- Przeprowadza precyzyjne obliczenia odległości geodezyjnych przy użyciu państwowego metrycznego układu projekcyjnego **EPSG:2180 (PUWG 1992)**.
+- Oblicza odległości w linii prostej przy użyciu państwowego metrycznego układu projekcyjnego **EPSG:2180 (PUWG 1992)**.
 - Realizuje przestrzenne złączenia relacyjne (*Spatial Join: point-in-polygon*) z granicami administracyjnymi 16 polskich województw.
+- Pokazuje dane na interaktywnej mapie z wykresami (`/mapa`) oraz w projekcie QGIS (`qgis/speedway-gis.qgz`).
 
 ---
 
@@ -43,16 +46,17 @@ Sport żużlowy (speedway) to jedna z najpopularniejszych dyscyplin motorowych w
 
 1. **Układy Odniesienia i Projekcje Kartograficzne:**
    - **EPSG:4326 (WGS 84):** Globalny układ elipsoidalny stosowany do reprezentacji geometrii wejściowych, wyjściowych GeoJSON oraz integracji z bibliotekami webowymi (Leaflet, MapLibre, OpenLayers).
-   - **EPSG:2180 (Państwowy Układ Współrzędnych Geodezyjnych 1992 / PUWG 1992):** Metryczny układ konforemny stosowany w Polsce, bazujący na elipsoidzie GRS80 z południkiem osiowym $19^\circ\text{E}$ (skala $m_0 = 0.9993$). Wykorzystywany do obliczeń odległości w metrach bez zniekształceń skali typowych dla elipsoidy WGS84.
+   - **EPSG:2180 (Państwowy Układ Współrzędnych Geodezyjnych 1992 / PUWG 1992):** Metryczny układ konforemny stosowany w Polsce, bazujący na elipsoidzie GRS80 z południkiem osiowym $19^\circ\text{E}$ (skala $m_0 = 0.9993$). Pozwala liczyć odległości bezpośrednio w metrach. Zniekształcenie długości w granicach Polski wynosi od około -70 cm/km do +90 cm/km, co przy wyszukiwaniu najbliższego toru jest pomijalne. Dla punktów daleko poza Polską wynik jest tylko orientacyjny.
 
 2. **Pipeline ETL (Extract - Transform - Load):**
-   - Skrypt `scripts/import_data.py` transformuje surowy zbiór JSON na sformatowaną bazę SQLite / GeoPackage z indeksowaniem przestrzennym.
+   - Skrypt `scripts/import_data.py` transformuje surowy zbiór JSON na bazę GeoPackage (format OGC oparty na SQLite) z indeksem przestrzennym R-tree.
 
 3. **Optymalizacja Wydajności (Spatial In-Memory Cache):**
-   - Warstwy wektorowe są buforowane w pamięci RAM serwera z mechanizmem *copy-on-read*, co eliminuje konieczność ciągłego narzutu I/O na dysk przy zapytaniach HTTP.
+   - Warstwy wektorowe są wczytywane z dysku raz i buforowane w pamięci (`lru_cache`). Po ponownym imporcie danych trzeba zrestartować serwer.
 
 4. **Relacje Topologiczne:**
    - Wykorzystanie algorytmów GEOS (*Dimensionally Extended 9-Intersection Model* - DE-9IM) za pośrednictwem Shapely do operacji przestrzennych `within` oraz `distance`.
+   - Automatyczna naprawa geometrii (`make_valid`): w danych PRG województwa opolskie i śląskie mają samoprzecięcie pierścienia.
 
 ---
 
@@ -75,22 +79,31 @@ Sport żużlowy (speedway) to jedna z najpopularniejszych dyscyplin motorowych w
 ## 📂 Struktura Repozytorium
 
 ```text
-speedway-gis/
+speedway-gis-api/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml               # Pipeline GitHub Actions (budowanie, ETL, testy)
 ├── data/
 │   ├── raw/
-│   │   ├── speedway_tracks.json # Surowe dane stadionów żużlowych (24 obiekty)
+│   │   ├── speedway_tracks.json # Surowe dane stadionów żużlowych (42 obiekty)
 │   │   └── wojewodztwa.geojson  # Poligony granic 16 polskich województw (EPSG:4326)
 │   └── speedway.sqlite          # Przestrzenna baza SQLite / warstwa 'tracks'
+├── docs/
+│   ├── testy_manualne.md        # Scenariusze testów manualnych
+│   └── weryfikacja_danych.csv   # Porównanie danych ze źródłami
+├── qgis/
+│   ├── speedway-gis.qgz         # Projekt QGIS (mapa i układ wydruku A4)
+│   └── mapa_torow.png / .pdf    # Wydruk mapy
 ├── scripts/
 │   ├── __init__.py
+│   ├── build_qgis_project.py    # Skrypt PyQGIS budujący projekt i wydruk
 │   └── import_data.py           # Skrypt ETL (JSON -> Point -> SQLite)
 ├── src/
 │   ├── __init__.py
 │   ├── database.py              # Dostęp do danych i caching w pamięci podręcznej
-│   └── main.py                  # Aplikacja FastAPI ze wszystkimi endpointami
+│   ├── main.py                  # Aplikacja FastAPI ze wszystkimi endpointami
+│   ├── schemas.py               # Modele odpowiedzi (Pydantic)
+│   └── static/mapa.html         # Mapa i wykresy (Leaflet)
 ├── tests/
 │   ├── __init__.py
 │   └── test_api.py              # Testy integracyjne i jednostkowe (pytest + TestClient)
@@ -172,8 +185,8 @@ gantt
 
 1. **Klonowanie repozytorium:**
    ```bash
-   git clone https://github.com/twoj-login/speedway-gis.git
-   cd speedway-gis
+   git clone https://github.com/tomoo2115/speedway-gis-api.git
+   cd speedway-gis-api
    ```
 
 2. **Utworzenie i aktywacja wirtualnego środowiska:**
@@ -207,6 +220,7 @@ gantt
 6. **Dostęp do API:**
    - Interaktywny Swagger UI: [http://localhost:8000/docs](http://localhost:8000/docs)
    - Dokumentacja ReDoc: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+   - Mapa i wykresy: [http://localhost:8000/mapa](http://localhost:8000/mapa)
    - Informacje główne: [http://localhost:8000/](http://localhost:8000/)
 
 ---
@@ -239,25 +253,12 @@ Aplikacja będzie natychmiast dostępna pod adresem: **http://localhost:8000**. 
 Aby wykonać pełny zestaw testów jednostkowych i integracyjnych:
 
 ```bash
-pytest -v tests/
+python -m pytest -v tests/
 ```
 
-Przykładowy wynik testów:
-```text
-tests/test_api.py::test_root_endpoint PASSED
-tests/test_api.py::test_get_tracks_all PASSED
-tests/test_api.py::test_get_tracks_filter_league PASSED
-tests/test_api.py::test_get_tracks_filter_status PASSED
-tests/test_api.py::test_get_tracks_combined_filter PASSED
-tests/test_api.py::test_get_stats PASSED
-tests/test_api.py::test_get_nearest_track_exact_hit PASSED
-tests/test_api.py::test_get_nearest_track_from_warsaw_center PASSED
-tests/test_api.py::test_get_nearest_track_validation_errors PASSED
-tests/test_api.py::test_get_voivodeships_stats PASSED
-tests/test_api.py::test_database_layer PASSED
+Zestaw obejmuje 25 testów: endpointy, filtry, walidację parametrów (422), poprawność geometrii oraz kontrolę, czy miasta trafiają do właściwych województw.
 
-======================== 11 passed in 1.45s ========================
-```
+Te same testy uruchamia GitHub Actions po każdym `push` i `pull request`. Scenariusze testów manualnych: [docs/testy_manualne.md](docs/testy_manualne.md).
 
 ---
 
@@ -266,10 +267,13 @@ tests/test_api.py::test_database_layer PASSED
 | Metoda | Endpoint | Opis | Przykładowe parametry |
 | :--- | :--- | :--- | :--- |
 | **GET** | `/` | Informacje powitalne, wersja API i lista endpointów | Brak |
-| **GET** | `/tracks` | Kolekcja stadionów w standardzie RFC 7946 GeoJSON | `?league=PGE Ekstraliga&status=czynny` |
+| **GET** | `/tracks` | Kolekcja stadionów w standardzie RFC 7946 GeoJSON | `?league=PGE Ekstraliga&status=czynny&min_capacity=10000` |
+| **GET** | `/tracks/{track_id}` | Pojedynczy stadion lub błąd 404 | `/tracks/1` |
 | **GET** | `/stats` | Zbiorcze statystyki techniczne i organizacyjne | Brak |
-| **GET** | `/tracks/nearest` | Wyszukiwanie najbliższego stadionu wg EPSG:2180 | `?lat=52.2319&lon=21.0067` |
+| **GET** | `/tracks/nearest` | Wyszukiwanie najbliższych stadionów wg EPSG:2180 | `?lat=52.2319&lon=21.0067&limit=3&only_active=true` |
 | **GET** | `/stats/voivodeships`| Złączenie przestrzenne i zliczenie torów w województwach | Brak |
+| **GET** | `/voivodeships` | Uproszczone granice województw z liczbą torów (GeoJSON) | Brak |
+| **GET** | `/mapa` | Interaktywna mapa i wykresy | Brak |
 
 ---
 
@@ -287,23 +291,27 @@ curl -X GET "http://localhost:8000/tracks?league=PGE%20Ekstraliga" -H "accept: a
   "type": "FeatureCollection",
   "features": [
     {
-      "type": "Feature",
       "id": 1,
-      "geometry": {
-        "type": "Point",
-        "coordinates": [17.0989, 51.1167]
-      },
+      "type": "Feature",
       "properties": {
         "id": 1,
-        "name": "Stadion Olimpijski we Wrocławiu",
-        "city": "Wrocław",
-        "club": "Betard Sparta Wrocław",
-        "league": "PGE Ekstraliga",
+        "nazwa_stadionu": "Stadion Olimpijski",
+        "klub": "Betard Sparta Wrocław",
+        "liga": "PGE Ekstraliga",
+        "miasto": "Wrocław",
+        "dlugosc_m": 352.0,
+        "pojemnosc": 13675,
+        "lat": 51.119444,
+        "lon": 17.096389,
         "status": "czynny",
-        "capacity": 13000,
-        "track_length": 352,
-        "surface": "granit",
-        "year_opened": 1928
+        "zrodlo_lokalizacji": "Wikipedia (pl)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          17.096389,
+          51.119444
+        ]
       }
     }
   ]
@@ -321,64 +329,82 @@ curl -X GET "http://localhost:8000/stats"
 **Odpowiedź JSON:**
 ```json
 {
-  "total_tracks": 24,
-  "average_capacity": 10339.67,
-  "average_track_length": 355.71,
-  "min_capacity": 4500,
-  "max_capacity": 16850,
-  "min_track_length": 318,
-  "max_track_length": 396,
+  "total_tracks": 42,
+  "average_capacity": 10277.6,
+  "average_track_length": 302.6,
+  "min_track_length": 70.0,
+  "max_track_length": 352.0,
+  "min_capacity": 300,
+  "max_capacity": 58000,
   "by_league": {
+    "1. Liga Żużlowa": 9,
     "PGE Ekstraliga": 8,
-    "Metalkas 2. Ekstraliga": 8,
-    "Krajowa Liga Żużlowa": 6,
-    "Nieaktywny": 2
+    "historyczny": 8,
+    "2. Liga Żużlowa": 6,
+    "rozwiązany": 5,
+    "miniżużel": 4,
+    "obiekty okazjonalne (SGP, SEC)": 1,
+    "obiekty historyczne (SEC, SGP)": 1
   },
   "by_status": {
-    "czynny": 20,
-    "nieczynny": 2,
-    "remont": 2
+    "czynny": 27,
+    "historyczny": 10,
+    "nieistniejący": 4,
+    "okazjonalny": 1
   }
 }
 ```
 
 ---
 
-#### 3. Wyszukiwanie najbliższego stadionu (`GET /tracks/nearest?lat=53.0138&lon=18.5984`)
+#### 3. Wyszukiwanie najbliższego stadionu (`GET /tracks/nearest?lat=51.1095&lon=17.0326`)
 
-Wyszukiwanie dla współrzędnych Motoareny Toruń:
+Wyszukiwanie dla wrocławskiego Rynku:
 
 ```bash
-curl -X GET "http://localhost:8000/tracks/nearest?lat=53.0138&lon=18.5984"
+curl -X GET "http://localhost:8000/tracks/nearest?lat=51.1095&lon=17.0326"
 ```
 
 **Odpowiedź JSON:**
 ```json
 {
   "query_point": {
-    "latitude": 53.0138,
-    "longitude": 18.5984,
+    "lat": 51.1095,
+    "lon": 17.0326,
     "crs": "EPSG:4326"
   },
   "nearest_track": {
-    "id": 2,
-    "name": "Motoarena Toruń im. Mariana Rosego",
-    "city": "Toruń",
-    "club": "KS Apator Toruń",
-    "league": "PGE Ekstraliga",
+    "id": 1,
+    "nazwa_stadionu": "Stadion Olimpijski",
+    "klub": "Betard Sparta Wrocław",
+    "liga": "PGE Ekstraliga",
+    "miasto": "Wrocław",
+    "dlugosc_m": 352.0,
+    "pojemnosc": 13675,
+    "lat": 51.119444,
+    "lon": 17.096389,
     "status": "czynny",
-    "capacity": 15500,
-    "track_length": 318,
-    "latitude": 53.0138,
-    "longitude": 18.5984,
-    "surface": "granit",
-    "year_opened": 2009
+    "zrodlo_lokalizacji": "Wikipedia (pl)"
   },
-  "distance": {
-    "meters": 0.0,
-    "kilometers": 0.0,
-    "projected_crs": "EPSG:2180 (PUWG 1992)"
-  }
+  "nearest_tracks": [
+    {
+      "id": 1,
+      "nazwa_stadionu": "Stadion Olimpijski",
+      "klub": "Betard Sparta Wrocław",
+      "liga": "PGE Ekstraliga",
+      "miasto": "Wrocław",
+      "dlugosc_m": 352.0,
+      "pojemnosc": 13675,
+      "lat": 51.119444,
+      "lon": 17.096389,
+      "status": "czynny",
+      "zrodlo_lokalizacji": "Wikipedia (pl)",
+      "distance_km": 4.6
+    }
+  ],
+  "distance_km": 4.6,
+  "distance_meters": 4599.58,
+  "projected_crs": "EPSG:2180 (PUWG 1992)"
 }
 ```
 
@@ -394,41 +420,33 @@ curl -X GET "http://localhost:8000/stats/voivodeships"
 ```json
 {
   "total_voivodeships": 16,
-  "voivodeships_with_tracks": 11,
-  "total_assigned_tracks": 24,
+  "voivodeships_with_tracks": 13,
+  "total_assigned_tracks": 42,
   "data": [
     {
-      "kod_teryt": "30",
-      "voivodeship": "Wielkopolskie",
-      "capital": "Poznań",
-      "track_count": 6,
+      "kod_teryt": "24",
+      "voivodeship": "Śląskie",
+      "track_count": 8,
       "tracks": [
         {
-          "id": 9,
-          "name": "Stadion im. Alfreda Smoczyka",
-          "city": "Leszno",
-          "league": "Metalkas 2. Ekstraliga",
+          "id": 4,
+          "nazwa_stadionu": "Arena Częstochowa",
+          "miasto": "Częstochowa",
+          "liga": "PGE Ekstraliga",
           "status": "czynny",
-          "capacity": 16700,
-          "track_length": 330
+          "pojemnosc": 16350,
+          "dlugosc_m": 333.0
         },
         {
-          "id": 11,
-          "name": "Stadion Miejski w Ostrowie Wielkopolskim",
-          "city": "Ostrów Wielkopolski",
-          "league": "Metalkas 2. Ekstraliga",
+          "id": 13,
+          "nazwa_stadionu": "Stadion Miejski w Rybniku",
+          "miasto": "Rybnik",
+          "liga": "1. Liga Żużlowa",
           "status": "czynny",
-          "capacity": 12000,
-          "track_length": 372
+          "pojemnosc": 10304,
+          "dlugosc_m": 325.0
         }
       ]
-    },
-    {
-      "kod_teryt": "04",
-      "voivodeship": "Kujawsko-Pomorskie",
-      "capital": "Bydgoszcz / Toruń",
-      "track_count": 3,
-      "tracks": [...]
     }
   ]
 }
@@ -438,7 +456,9 @@ curl -X GET "http://localhost:8000/stats/voivodeships"
 
 ## 🗺️ Integracja z Oprogramowaniem GIS (QGIS)
 
-Projekt umożliwia bezpośrednią wizualizację i analizę danych w środowisku Desktop GIS:
+**Gotowy projekt:** otwórz `qgis/speedway-gis.qgz`. Zawiera warstwę torów (symbol według statusu), kartogram województw z liczbą torów liczoną wyrażeniem `overlay_contains` oraz układ wydruku A4 (`Projekt -> Układy wydruku`).
+
+Dane można też wczytać ręcznie:
 
 1. **Warstwa bazodanowa SQLite / GeoPackage:**
    - W oknie QGIS wybierz: `Warstwa -> Dodaj warstwę -> Dodaj warstwę wektorową...`

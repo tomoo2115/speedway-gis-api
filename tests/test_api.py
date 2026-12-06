@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.main import app
-from src.database import get_tracks_gdf, get_voivodeships_gdf, clear_cache
+from src.database import get_tracks_gdf, get_voivodeships_gdf
 
 
 @pytest.fixture(scope="module")
@@ -100,7 +100,7 @@ def test_get_nearest_track(client):
     """
     Weryfikacja wyszukiwania najbliższego stadionu dla współrzędnych
     Rynku we Wrocławiu (lat=51.1095, lon=17.0326).
-    Najbliższym stadionem powinien być Stadion Olimpijski (odległość ~4.77 km).
+    Najbliższym stadionem powinien być Stadion Olimpijski (odległość ~4.6 km).
     """
     response = client.get("/tracks/nearest?lat=51.1095&lon=17.0326")
     assert response.status_code == 200
@@ -115,7 +115,7 @@ def test_get_nearest_track(client):
     assert "Stadion Olimpijski" in nearest["nazwa_stadionu"]
     assert nearest["miasto"] == "Wrocław"
 
-    # Odległość geodezyjna powinna wynosić poniżej 6 km
+    # Odległość w EPSG:2180 powinna wynosić poniżej 6 km
     assert 4.0 < data["distance_km"] < 6.0
     assert data["projected_crs"] == "EPSG:2180 (PUWG 1992)"
 
@@ -206,3 +206,66 @@ def test_get_voivodeships_stats(client):
     assert "track_count" in first_voiv
     assert "tracks" in first_voiv
     assert first_voiv["track_count"] > 0
+
+
+# =====================================================================
+# 7. Testy jakości danych i nowych funkcji
+# =====================================================================
+def test_geojson_feature_id_matches_property(client):
+    """Identyfikator obiektu GeoJSON musi być równy atrybutowi 'id' (także po filtrowaniu)."""
+    for f in client.get("/tracks?status=historyczny").json()["features"]:
+        assert f["id"] == f["properties"]["id"]
+
+
+@pytest.mark.parametrize("miasto, wojewodztwo", [
+    ("Rawicz", "Wielkopolskie"),
+    ("Gniezno", "Wielkopolskie"),
+    ("Rybnik", "Śląskie"),
+    ("Wrocław", "Dolnośląskie"),
+    ("Toruń", "Kujawsko-Pomorskie"),
+])
+def test_city_in_correct_voivodeship(client, miasto, wojewodztwo):
+    """Złączenie przestrzenne musi przypisać miasto do właściwego województwa."""
+    data = client.get("/stats/voivodeships").json()["data"]
+    found = {v["voivodeship"] for v in data for t in v["tracks"] if t["miasto"] == miasto}
+    assert found == {wojewodztwo}
+
+
+def test_nearest_limit_sorted(client):
+    """Parametr limit zwraca N torów posortowanych rosnąco po odległości."""
+    data = client.get("/tracks/nearest?lat=51.1095&lon=17.0326&limit=3").json()
+    distances = [t["distance_km"] for t in data["nearest_tracks"]]
+    assert len(distances) == 3
+    assert distances == sorted(distances)
+    assert data["nearest_tracks"][0]["id"] == data["nearest_track"]["id"]
+
+
+@pytest.mark.parametrize("url", [
+    "/tracks/nearest",
+    "/tracks/nearest?lat=91&lon=17",
+    "/tracks/nearest?lat=51&lon=17&limit=0",
+    "/tracks?min_capacity=-1",
+    "/tracks/abc",
+])
+def test_invalid_parameters_return_422(client, url):
+    """Błędne parametry muszą dawać czytelny błąd walidacji 422."""
+    assert client.get(url).status_code == 422
+
+
+def test_voivodeship_geometries_valid():
+    """Wszystkie geometrie województw muszą być poprawne topologicznie."""
+    assert get_voivodeships_gdf().geometry.is_valid.all()
+
+
+def test_voivodeships_geojson_counts(client):
+    """Suma torów na kartogramie musi być równa liczbie torów w bazie."""
+    features = client.get("/voivodeships").json()["features"]
+    assert len(features) == 16
+    assert sum(f["properties"]["liczba_torow"] for f in features) == len(get_tracks_gdf())
+
+
+def test_map_page(client):
+    """Strona z mapą jest serwowana jako HTML."""
+    response = client.get("/mapa")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]

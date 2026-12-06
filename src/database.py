@@ -27,7 +27,7 @@ def get_tracks_gdf() -> gpd.GeoDataFrame:
     """
     Wczytuje i buforuje w pamięci podręcznej warstwę 'tracks' z bazy SQLite/GeoPackage.
     Jeżeli plik bazy nie istnieje, automatycznie uruchamia procedurę importu danych.
-    Zwraca kopię GeoDataFrame w układzie EPSG:4326 z polskimi nazwami atrybutów.
+    Zwraca współdzielony (buforowany) GeoDataFrame w układzie EPSG:4326 z polskimi nazwami atrybutów.
     """
     if not DB_PATH.exists():
         logger.warning(f"Baza danych {DB_PATH} nie istnieje. Uruchamianie importu danych...")
@@ -82,20 +82,43 @@ def get_voivodeships_gdf() -> gpd.GeoDataFrame:
 
     if "nazwa" not in gdf.columns:
         if "JPT_NAZWA_" in gdf.columns:
-            gdf["nazwa"] = gdf["JPT_NAZWA_"].astype(str).str.capitalize()
+            gdf["nazwa"] = gdf["JPT_NAZWA_"].astype(str).str.title()
         elif "NAZWA" in gdf.columns:
-            gdf["nazwa"] = gdf["NAZWA"].astype(str).str.capitalize()
+            gdf["nazwa"] = gdf["NAZWA"].astype(str).str.title()
         elif "name" in gdf.columns:
-            gdf["nazwa"] = gdf["name"].astype(str).str.capitalize()
+            gdf["nazwa"] = gdf["name"].astype(str).str.title()
         else:
             gdf["nazwa"] = [f"Województwo {i + 1}" for i in range(len(gdf))]
+
+    # Naprawa geometrii (w danych PRG opolskie i śląskie mają samoprzecięcie pierścienia)
+    invalid = ~gdf.geometry.is_valid
+    if invalid.any():
+        logger.warning(f"Naprawiono niepoprawne geometrie: {list(gdf.loc[invalid, 'nazwa'])}")
+        gdf["geometry"] = gdf.geometry.make_valid()
 
     logger.info(f"Pomyślnie załadowano {len(gdf)} województw do pamięci podręcznej.")
     return gdf
 
 
+@lru_cache(maxsize=1)
+def get_voivodeships_geojson() -> str:
+    """
+    Zwraca uproszczone granice województw (GeoJSON) z liczbą torów - na potrzeby mapy WWW.
+    Uproszczenie (Douglas-Peucker, 300 m) wykonywane jest w metrycznym EPSG:2180.
+    Analizy przestrzenne korzystają zawsze z granic pełnych, nieuproszczonych.
+    """
+    gdf = get_voivodeships_gdf()[["kod_teryt", "nazwa", "geometry"]]
+    joined = gpd.sjoin(get_tracks_gdf(), gdf, how="inner", predicate="within")
+    counts = joined["kod_teryt"].value_counts()
+    light = gdf.to_crs(epsg=2180)
+    light["geometry"] = light.geometry.simplify(300)
+    light["liczba_torow"] = light["kod_teryt"].map(counts).fillna(0).astype(int)
+    return light.to_crs(epsg=4326).to_json(drop_id=True)
+
+
 def clear_cache() -> None:
-    """Czyści pamięć podręczną lru_cache dla obu warstw danych."""
+    """Czyści pamięć podręczną lru_cache dla wszystkich warstw danych."""
     get_tracks_gdf.cache_clear()
     get_voivodeships_gdf.cache_clear()
+    get_voivodeships_geojson.cache_clear()
     logger.info("Wyczyszczono pamięć podręczną bazy danych.")

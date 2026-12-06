@@ -36,5 +36,25 @@ jobs:
 
       - name: Wykonanie testów automatycznych (pytest)
         run: |
-          pytest -v --durations=10 tests/
+          python -m pytest -v --durations=10 tests/
 
+  docker:
+    name: Build & Smoke Test obrazu Docker
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Klonowanie repozytorium (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Budowanie i start kontenera
+        run: docker compose up --build -d
+
+      - name: Sprawdzenie odpowiedzi API
+        run: |
+          curl --fail --silent --retry 15 --retry-delay 2 --retry-all-errors http://localhost:8000/stats
+          curl --fail --silent --output /dev/null http://localhost:8000/mapa
+
+      - name: Logi kontenera przy błędzie
+        if: failure()
+        run: docker compose logs

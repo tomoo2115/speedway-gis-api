@@ -14,6 +14,7 @@ Wymaga wyłącznie polskich nazw atrybutów:
   - lat (float)
   - lon (float)
   - status (str)
+  - zrodlo_lokalizacji (str, opcjonalne)
 Tworzy geometrie punktowe Point(lon, lat) w układzie EPSG:4326
 i zapisuje warstwę 'tracks' do bazy danych GeoPackage/SQLite pod ścieżką data/speedway.sqlite
 za pomocą driver="GPKG".
@@ -96,6 +97,8 @@ def import_speedway_tracks(
     df["klub"] = df["klub"].astype(str) if "klub" in df.columns else ""
     df["liga"] = df["liga"].astype(str)
     df["status"] = df["status"].astype(str) if "status" in df.columns else "czynny"
+    if "zrodlo_lokalizacji" not in df.columns:
+        df["zrodlo_lokalizacji"] = ""
 
     if "dlugosc_m" in df.columns:
         df["dlugosc_m"] = pd.to_numeric(df["dlugosc_m"], errors="coerce").fillna(0.0).astype(float)
