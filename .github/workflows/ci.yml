@@ -30,9 +30,13 @@ jobs:
         run: |
           python scripts/import_data.py
 
+      - name: Analizy przestrzenne (Woronoj, bufory)
+        run: |
+          python scripts/spatial_analysis.py
+
       - name: Weryfikacja wygenerowanej bazy danych
         run: |
-          ls -lh data/speedway.sqlite
+          ls -lh data/speedway.sqlite data/analizy.gpkg
 
       - name: Wykonanie testów automatycznych (pytest)
         run: |

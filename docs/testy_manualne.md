@@ -17,6 +17,7 @@ Wynik i datę wpisuje osoba, która faktycznie wykonała test.
 | 10 | `/mapa`: kliknij punkt na mapie | Lista trzech najbliższych torów i linie na mapie | | |
 | 11 | `/mapa`: wybierz ligę „PGE Ekstraliga" | Na mapie zostaje 8 torów, zmieniają się średnie | | |
 | 12 | `/mapa`: kliknij tor i przybliż | Okienko z danymi; punkt leży na stadionie | | |
-| 13 | Otwórz `qgis/speedway-gis.qgz` w QGIS | Dwie warstwy bez komunikatu o brakujących danych | | |
+| 13 | Otwórz `qgis/speedway-gis.qgz` w QGIS | Pięć warstw (dwie włączone) bez komunikatu o brakujących danych | | |
 | 14 | QGIS: narzędzie „Informacja o obiekcie" na śląskim | `liczba_torow` = 8 | | |
-| 15 | QGIS: `Projekt -> Układy wydruku` | Mapa A4 z tytułem, legendą i podziałką | | |
+| 15 | QGIS: `Projekt -> Układy wydruku` | Dwie mapy A4 z tytułem, legendą i podziałką | | |
+| 16 | QGIS: ikona oka w panelu warstw, motyw „Strefy i dostępność" | Strefy Woronoja, bufory i 23 tory ligowe | | |

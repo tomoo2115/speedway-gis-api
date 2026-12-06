@@ -1,5 +1,6 @@
 """
-Buduje projekt QGIS (qgis/speedway-gis.qgz) oraz wydruk mapy (qgis/mapa_torow.png i .pdf).
+Buduje projekt QGIS (qgis/speedway-gis.qgz) oraz wydruki map w qgis/ (.png i .pdf):
+mapa_torow i strefy_dostepnosci. Wcześniej uruchom import_data.py i spatial_analysis.py.
 
 Uruchomienie (Windows, wymaga QGIS 3.x; zamknij wcześniej okno QGIS):
   & "C:\\Program Files\\QGIS 3.40.11\\bin\\python-qgis-ltr.bat" scripts\\build_qgis_project.py
@@ -7,17 +8,19 @@ Uruchomienie (Windows, wymaga QGIS 3.x; zamknij wcześniej okno QGIS):
 Warstwy:
   1. Tory żużlowe - punkty z data/speedway.sqlite, symbol zależny od statusu
   2. Województwa  - kartogram: liczba torów liczona na żywo wyrażeniem przestrzennym
+  3. Tory ligowe, strefy Woronoja, bufory 25 i 50 km - z data/analizy.gpkg
+Zestawy warstw przełącza się w QGIS ikoną oka (Motywy mapy).
 Układ projektu: EPSG:2180 (PUWG 1992).
 """
 
 from pathlib import Path
 
 from qgis.core import (
-    QgsApplication, QgsCategorizedSymbolRenderer, QgsCoordinateReferenceSystem,
+    QgsApplication, QgsCategorizedSymbolRenderer, QgsCoordinateReferenceSystem, QgsCoordinateTransform,
     QgsField, QgsFillSymbol, QgsGraduatedSymbolRenderer, QgsLayoutExporter,
     QgsLayoutItemLabel, QgsLayoutItemLegend, QgsLayoutItemMap, QgsLayoutItemScaleBar,
-    QgsLayoutPoint, QgsLayoutSize, QgsLegendStyle, QgsMarkerSymbol, QgsPalLayerSettings,
-    QgsPrintLayout, QgsProject, QgsRendererCategory, QgsRendererRange,
+    QgsLayoutPoint, QgsLayoutSize, QgsLegendStyle, QgsMapThemeCollection, QgsMarkerSymbol, QgsPalLayerSettings,
+    QgsPrintLayout, QgsProject, QgsReferencedRectangle, QgsRendererCategory, QgsRendererRange,
     QgsTextBufferSettings, QgsTextFormat, QgsUnitTypes, QgsVectorLayer,
     QgsVectorLayerSimpleLabeling,
 )
@@ -44,14 +47,24 @@ def text_format(size: float, bold: bool = False, buffer: bool = False) -> QgsTex
     return fmt
 
 
-def load_layers(project: QgsProject):
-    voiv = QgsVectorLayer(str(BASE / "data/raw/wojewodztwa.geojson"), "Województwa: liczba torów", "ogr")
-    tracks = QgsVectorLayer(f"{BASE / 'data/speedway.sqlite'}|layername=tracks", "Tory żużlowe", "ogr")
-    for layer in (voiv, tracks):
+def load_layers(project: QgsProject) -> dict:
+    """Wczytuje warstwy w kolejności od dołu do góry."""
+    analyses = BASE / "data/analizy.gpkg"
+    database = f"{BASE / 'data/speedway.sqlite'}|layername=tracks"
+    layers = {}
+    for key, source, name in [
+        ("voiv", str(BASE / "data/raw/wojewodztwa.geojson"), "Województwa: liczba torów"),
+        ("buffers", f"{analyses}|layername=bufory", "Odległość od najbliższego toru"),
+        ("voronoi", f"{analyses}|layername=strefy_woronoja", "Strefy najbliższego toru (Woronoj)"),
+        ("league", database, "Tory ligowe"),
+        ("tracks", database, "Tory żużlowe"),
+    ]:
+        layer = QgsVectorLayer(source, name, "ogr")
         if not layer.isValid():
-            raise RuntimeError(f"Nie udało się wczytać warstwy: {layer.name()}")
+            raise RuntimeError(f"Nie udało się wczytać warstwy: {name}")
         project.addMapLayer(layer)
-    return voiv, tracks
+        layers[key] = layer
+    return layers
 
 
 def style_voivodeships(voiv, tracks) -> None:
@@ -102,10 +115,61 @@ def style_tracks(tracks) -> None:
         "<b>[% nazwa_stadionu %]</b><br>[% klub %]<br>[% liga %]<br>Tor: [% dlugosc_m %] m, pojemność: [% pojemnosc %]")
 
 
-def build_layout(project, voiv, tracks) -> QgsPrintLayout:
+def style_analyses(layers: dict) -> None:
+    # Bufory: większy promień rysowany pod mniejszym
+    buffers = QgsCategorizedSymbolRenderer("promien_km", [
+        QgsRendererCategory(km, QgsFillSymbol.createSimple({"color": color, "outline_style": "no"}), f"do {km} km")
+        for km, color in ((50, "#cce3fd"), (25, "#84b9f3"))
+    ])
+    for level, category in enumerate(buffers.categories()):
+        symbol = category.symbol().clone()
+        symbol.symbolLayer(0).setRenderingPass(level)
+        buffers.updateCategorySymbol(level, symbol)
+    buffers.setUsingSymbolLevels(True)
+    layers["buffers"].setRenderer(buffers)
+
+    layers["voronoi"].renderer().setSymbol(QgsFillSymbol.createSimple(
+        {"style": "no", "outline_color": "#191919", "outline_width": "0.35"}))
+
+    # Tory ligowe: im wyższa liga, tym większy i ciemniejszy symbol
+    league = layers["league"]
+    league.setSubsetString("\"status\" = 'czynny' AND \"liga\" <> 'miniżużel'")
+    league.setRenderer(QgsCategorizedSymbolRenderer("liga", [
+        QgsRendererCategory(name, QgsMarkerSymbol.createSimple({
+            "name": "circle", "color": color, "size": str(size),
+            "outline_color": "#ffffff", "outline_width": "0.4"}), name)
+        for name, color, size in (
+            ("PGE Ekstraliga", "#a63c06", 4.6),
+            ("1. Liga Żużlowa", "#f47230", 3.8),
+            ("2. Liga Żużlowa", "#f9ae86", 3.2))
+    ]))
+    found = {f["liga"] for f in league.getFeatures()}
+    styled = {c.value() for c in league.renderer().categories()}
+    if found != styled:
+        raise RuntimeError(f"Zaktualizuj style lig, różnica: {found ^ styled}")
+    labels = QgsPalLayerSettings()
+    labels.fieldName = "miasto"
+    labels.placement = QgsPalLayerSettings.OrderedPositionsAroundPoint
+    labels.dist = 1
+    labels.setFormat(text_format(8, buffer=True))
+    league.setLabeling(QgsVectorLayerSimpleLabeling(labels))
+    league.setLabelsEnabled(True)
+
+
+def add_theme(project, name, visible) -> None:
+    """Zapisuje motyw mapy i pozostawia widoczne tylko podane warstwy."""
+    root = project.layerTreeRoot()
+    for node in root.findLayers():
+        node.setItemVisibilityChecked(node.layer() in visible)
+    record = QgsMapThemeCollection.MapThemeRecord()
+    record.setLayerRecords([QgsMapThemeCollection.MapThemeLayerRecord(layer) for layer in visible])
+    project.mapThemeCollection().insert(name, record)
+
+
+def build_layout(project, name, title, subtitle, map_layers, legend_layers, extent) -> QgsPrintLayout:
     layout = QgsPrintLayout(project)
     layout.initializeDefaults()  # A4 poziomo
-    layout.setName("Mapa torów żużlowych A4")
+    layout.setName(name)
     mm = QgsUnitTypes.LayoutMillimeters
 
     def place(item, x, y, w=None, h=None):
@@ -117,8 +181,8 @@ def build_layout(project, voiv, tracks) -> QgsPrintLayout:
     map_item = QgsLayoutItemMap(layout)
     place(map_item, 8, 8, 200, 194)
     map_item.setCrs(project.crs())
-    map_item.setLayers([tracks, voiv])
-    extent = project_extent(project, voiv)
+    map_item.setLayers(map_layers)
+    map_item.setKeepLayerSet(True)
     map_item.zoomToExtent(extent)
 
     def label(text, x, y, w, h, size, bold=False):
@@ -127,14 +191,20 @@ def build_layout(project, voiv, tracks) -> QgsPrintLayout:
         item.setTextFormat(text_format(size, bold))
         place(item, x, y, w, h)
 
-    label("Tory żużlowe\nw Polsce", 214, 14, 78, 22, 20, True)
-    label(f"{tracks.featureCount()} obiektów: czynne, okazjonalne i historyczne", 214, 38, 76, 12, 10)
+    label(title, 214, 14, 78, 22, 20, True)
+    label(subtitle, 214, 38, 76, 24, 10)
 
     legend = QgsLayoutItemLegend(layout)
     legend.setLinkedMap(map_item)
+    legend.setAutoUpdateModel(False)
+    group = legend.model().rootGroup()
+    group.clear()
+    for layer in legend_layers:
+        group.addLayer(layer)
     for style, size, bold in ((QgsLegendStyle.Subgroup, 10, True), (QgsLegendStyle.SymbolLabel, 9, False)):
         legend.rstyle(style).setTextFormat(text_format(size, bold))
-    place(legend, 212, 54)
+    legend.setResizeToContents(True)
+    place(legend, 212, 64)
 
     bar = QgsLayoutItemScaleBar(layout)
     bar.setLinkedMap(map_item)
@@ -153,8 +223,19 @@ def build_layout(project, voiv, tracks) -> QgsPrintLayout:
     return layout
 
 
+def export(layout, stem: str) -> None:
+    exporter = QgsLayoutExporter(layout)
+    png = QgsLayoutExporter.ImageExportSettings()
+    png.dpi = 200
+    results = [
+        exporter.exportToImage(str(OUT / f"{stem}.png"), png),
+        exporter.exportToPdf(str(OUT / f"{stem}.pdf"), QgsLayoutExporter.PdfExportSettings()),
+    ]
+    if any(r != QgsLayoutExporter.Success for r in results):
+        raise RuntimeError(f"Błąd eksportu wydruku {stem}: {results}")
+
+
 def project_extent(project, voiv):
-    from qgis.core import QgsCoordinateTransform
     extent = QgsCoordinateTransform(voiv.crs(), project.crs(), project).transformBoundingBox(voiv.extent())
     extent.scale(1.02)
     return extent
@@ -165,28 +246,35 @@ def main() -> None:
     project = QgsProject.instance()
     project.setTitle("Speedway GIS - tory żużlowe w Polsce")
     project.setCrs(QgsCoordinateReferenceSystem("EPSG:2180"))
-    voiv, tracks = load_layers(project)
+    layers = load_layers(project)
+    voiv, tracks = layers["voiv"], layers["tracks"]
     style_voivodeships(voiv, tracks)
     style_tracks(tracks)
-    layout = build_layout(project, voiv, tracks)
+    style_analyses(layers)
+    extent = project_extent(project, voiv)
 
-    from qgis.core import QgsReferencedRectangle
-    project.viewSettings().setDefaultViewExtent(
-        QgsReferencedRectangle(project_extent(project, voiv), project.crs()))
+    analysis = [layers["league"], layers["voronoi"], layers["buffers"]]
+    add_theme(project, "Strefy i dostępność", analysis)
+    add_theme(project, "Tory i województwa", [tracks, voiv])
+
+    shares = {f["promien_km"]: f["procent_polski"] for f in layers["buffers"].getFeatures()}
+    main_map = build_layout(
+        project, "Mapa torów żużlowych A4", "Tory żużlowe\nw Polsce",
+        f"{tracks.featureCount()} obiektów: czynne, okazjonalne i historyczne",
+        [tracks, voiv], [tracks, voiv], extent)
+    analysis_map = build_layout(
+        project, "Strefy i dostępność A4", "Dostępność\ntorów ligowych",
+        "Część Polski w linii prostej od toru:\n"
+        + "\n".join(f"do {km} km: {shares[km]:.1f}%".replace(".", ",") for km in sorted(shares)),
+        analysis, analysis, extent)
+
+    project.viewSettings().setDefaultViewExtent(QgsReferencedRectangle(extent, project.crs()))
     if not project.write(str(OUT / "speedway-gis.qgz")):
         raise RuntimeError("Nie udało się zapisać projektu QGIS")
+    export(main_map, "mapa_torow")
+    export(analysis_map, "strefy_dostepnosci")
 
-    exporter = QgsLayoutExporter(layout)
-    png = QgsLayoutExporter.ImageExportSettings()
-    png.dpi = 200
-    results = [
-        exporter.exportToImage(str(OUT / "mapa_torow.png"), png),
-        exporter.exportToPdf(str(OUT / "mapa_torow.pdf"), QgsLayoutExporter.PdfExportSettings()),
-    ]
-    if any(r != QgsLayoutExporter.Success for r in results):
-        raise RuntimeError(f"Błąd eksportu wydruku: {results}")
-    counts = {f["JPT_NAZWA_"]: f["liczba_torow"] for f in voiv.getFeatures()}
-    print("Suma torów w województwach:", sum(counts.values()))
+    print("Suma torów w województwach:", sum(f["liczba_torow"] for f in voiv.getFeatures()))
     print("Zapisano:", OUT)
 
 

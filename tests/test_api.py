@@ -9,6 +9,7 @@ analiz przestrzennych (EPSG:2180, sjoin) oraz zachowanie routingu.
 import pytest
 from fastapi.testclient import TestClient
 
+from scripts.spatial_analysis import access_buffers, league_tracks, poland, voronoi_zones
 from src.main import app
 from src.database import get_tracks_gdf, get_voivodeships_gdf
 
@@ -269,3 +270,41 @@ def test_map_page(client):
     response = client.get("/mapa")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
+
+
+# =====================================================================
+# 8. Testy analiz przestrzennych (strefy Woronoja i bufory)
+# =====================================================================
+@pytest.fixture(scope="module")
+def analysis():
+    """Tory ligowe i obszar Polski w EPSG:2180."""
+    return league_tracks(), poland()
+
+
+def test_voronoi_covers_poland_without_overlaps(analysis):
+    """Strefy są poprawne, po jednej na tor, a suma ich powierzchni równa się powierzchni Polski."""
+    tracks, area = analysis
+    zones = voronoi_zones(tracks, area)
+    assert sorted(zones["id"]) == sorted(tracks["id"])
+    assert zones.geometry.is_valid.all()
+    assert zones.area.sum() == pytest.approx(area.area, rel=1e-6)
+
+
+def test_voronoi_agrees_with_nearest_endpoint(client, analysis):
+    """Punkt wewnątrz strefy musi mieć najbliżej do toru tej strefy (porównanie z API)."""
+    zones = voronoi_zones(*analysis)
+    inside = zones.geometry.representative_point().to_crs(epsg=4326)
+    active = {t["id"] for t in zones[["id"]].to_dict("records")}
+    for zone_id, point in zip(zones["id"], inside):
+        data = client.get(f"/tracks/nearest?lat={point.y}&lon={point.x}&only_active=true&limit=10").json()
+        # API uwzględnia także miniżużel, dlatego bierzemy pierwszy tor ligowy
+        nearest = next(t["id"] for t in data["nearest_tracks"] if t["id"] in active)
+        assert nearest == zone_id
+
+
+def test_buffers_are_nested(analysis):
+    """Bufor 25 km zawiera się w buforze 50 km, a udziały są sensowne."""
+    buffers = access_buffers(*analysis)
+    small, large = buffers.geometry
+    assert small.difference(large).area < 1
+    assert 0 < buffers["procent_polski"].iloc[0] < buffers["procent_polski"].iloc[1] < 100

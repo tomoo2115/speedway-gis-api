@@ -56,7 +56,20 @@ Sport żużlowy (speedway) to jedna z najpopularniejszych dyscyplin motorowych w
 
 4. **Relacje Topologiczne:**
    - Wykorzystanie algorytmów GEOS (*Dimensionally Extended 9-Intersection Model* - DE-9IM) za pośrednictwem Shapely do operacji przestrzennych `within` oraz `distance`.
+   - Strefy Woronoja i bufory odległości wokół torów ligowych (`scripts/spatial_analysis.py`).
    - Automatyczna naprawa geometrii (`make_valid`): w danych PRG województwa opolskie i śląskie mają samoprzecięcie pierścienia.
+
+---
+
+## 📍 Dostępność torów ligowych
+
+![Strefy Woronoja i bufory 25 i 50 km wokół torów ligowych](qgis/strefy_dostepnosci.png)
+
+Analiza obejmuje 23 czynne tory ligowe, bez miniżużla:
+
+- W odległości do 25 km od toru leży **13,9%** powierzchni Polski, a do 50 km **42,5%**.
+- Największą strefę Woronoja ma **Lublin** (około 54,9 tys. km²), bo na wschodzie kraju torów jest mało. Najmniejszą mają **Świętochłowice** (około 4,1 tys. km²).
+- Strefa Woronoja to obszar, z którego do danego toru jest najbliżej w linii prostej. Analiza nie uwzględnia dróg, liczby ludności ani torów za granicą.
 
 ---
 
@@ -87,17 +100,21 @@ speedway-gis-api/
 │   ├── raw/
 │   │   ├── speedway_tracks.json # Surowe dane stadionów żużlowych (42 obiekty)
 │   │   └── wojewodztwa.geojson  # Poligony granic 16 polskich województw (EPSG:4326)
+│   ├── analizy.gpkg             # Strefy Woronoja i bufory (EPSG:2180)
 │   └── speedway.sqlite          # Przestrzenna baza SQLite / warstwa 'tracks'
 ├── docs/
+│   ├── swagger.png, mapa_www.png # Zrzuty ekranu
 │   ├── testy_manualne.md        # Scenariusze testów manualnych
 │   └── weryfikacja_danych.csv   # Porównanie danych ze źródłami
 ├── qgis/
-│   ├── speedway-gis.qgz         # Projekt QGIS (mapa i układ wydruku A4)
-│   └── mapa_torow.png / .pdf    # Wydruk mapy
+│   ├── speedway-gis.qgz         # Projekt QGIS (mapy i układy wydruku A4)
+│   ├── mapa_torow.png / .pdf    # Wydruk: tory i województwa
+│   └── strefy_dostepnosci.png / .pdf # Wydruk: strefy i bufory
 ├── scripts/
 │   ├── __init__.py
 │   ├── build_qgis_project.py    # Skrypt PyQGIS budujący projekt i wydruk
-│   └── import_data.py           # Skrypt ETL (JSON -> Point -> SQLite)
+│   ├── import_data.py           # Skrypt ETL (JSON -> Point -> SQLite)
+│   └── spatial_analysis.py      # Strefy Woronoja i bufory odległości
 ├── src/
 │   ├── __init__.py
 │   ├── database.py              # Dostęp do danych i caching w pamięci podręcznej
@@ -212,6 +229,11 @@ gantt
    ```
    *Wynik: wygenerowany plik `data/speedway.sqlite` z warstwą 'tracks'.*
 
+   Opcjonalnie przelicz analizy przestrzenne (wynik jest już w repozytorium):
+   ```bash
+   python scripts/spatial_analysis.py
+   ```
+
 5. **Uruchomienie serwera deweloperskiego:**
    ```bash
    uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
@@ -256,7 +278,7 @@ Aby wykonać pełny zestaw testów jednostkowych i integracyjnych:
 python -m pytest -v tests/
 ```
 
-Zestaw obejmuje 25 testów: endpointy, filtry, walidację parametrów (422), poprawność geometrii oraz kontrolę, czy miasta trafiają do właściwych województw.
+Zestaw obejmuje 28 testów: endpointy, filtry, walidację parametrów (422), poprawność geometrii oraz kontrolę, czy miasta trafiają do właściwych województw.
 
 Te same testy uruchamia GitHub Actions po każdym `push` i `pull request`. Scenariusze testów manualnych: [docs/testy_manualne.md](docs/testy_manualne.md).
 
@@ -276,6 +298,16 @@ Te same testy uruchamia GitHub Actions po każdym `push` i `pull request`. Scena
 | **GET** | `/mapa` | Interaktywna mapa i wykresy | Brak |
 
 ---
+
+### Zrzuty ekranu
+
+Dokumentacja Swagger (`/docs`):
+
+![Lista endpointów w Swagger UI](docs/swagger.png)
+
+Mapa i wykresy (`/mapa`):
+
+![Interaktywna mapa torów z wykresem liczby torów w województwach](docs/mapa_www.png)
 
 ### Przykłady Zapytań i Odpowiedzi
 
@@ -456,7 +488,7 @@ curl -X GET "http://localhost:8000/stats/voivodeships"
 
 ## 🗺️ Integracja z Oprogramowaniem GIS (QGIS)
 
-**Gotowy projekt:** otwórz `qgis/speedway-gis.qgz`. Zawiera warstwę torów (symbol według statusu), kartogram województw z liczbą torów liczoną wyrażeniem `overlay_contains` oraz układ wydruku A4 (`Projekt -> Układy wydruku`).
+**Gotowy projekt:** otwórz `qgis/speedway-gis.qgz`. Zawiera warstwę torów (symbol według statusu), kartogram województw z liczbą torów liczoną wyrażeniem `overlay_contains` a także tory ligowe ze stylem według ligi, strefy Woronoja i bufory. Zestawy warstw przełącza się ikoną oka w panelu warstw (motywy „Tory i województwa" oraz „Strefy i dostępność"). Dwa układy wydruku A4 są w `Projekt -> Układy wydruku`.
 
 Dane można też wczytać ręcznie:
 
