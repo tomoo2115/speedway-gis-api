@@ -1,0 +1,40 @@
+name: CI Speedway GIS API
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  test:
+    name: Build, ETL & Test Suite
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Klonowanie repozytorium (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja środowiska Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Aktualizacja pip i instalacja zależności
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Uruchomienie skryptu ETL (Import danych do SQLite)
+        run: |
+          python scripts/import_data.py
+
+      - name: Weryfikacja wygenerowanej bazy danych
+        run: |
+          ls -lh data/speedway.sqlite
+
+      - name: Wykonanie testów automatycznych (pytest)
+        run: |
+          pytest -v --durations=10 tests/
+
