@@ -138,22 +138,22 @@ speedway-gis-api/
 
 Projekt został zrealizowany w modelu interdyscyplinarnego zespołu GIS & Software Engineering:
 
-1. **Inżynier Danych Geoprzestrzennych / ETL (GIS Data Engineer):**
+1. **Inżynier Danych Geoprzestrzennych / ETL (GIS Data Engineer): Mateusz Szewczyk**
    - Pozyskanie, weryfikacja i standaryzacja współrzędnych stadionów żużlowych.
    - Opracowanie geometrii referencyjnych 16 województw Polski.
    - Implementacja potoku ETL (`scripts/import_data.py`) z walidacją typów i konwersją do SQLite/GeoPackage.
 
-2. **Programista Backend & GIS API (Geospatial Backend Developer):**
+2. **Programista Backend & GIS API (Geospatial Backend Developer): Jan Tymiński**
    - Zaprojektowanie architektury REST API w oparciu o FastAPI.
    - Implementacja zapytań przestrzennych w EPSG:2180 oraz złączeń przestrzennych (*Spatial Join*).
    - Opracowanie warstwy buforowania pamięci podręcznej (`src/database.py`).
 
-3. **Analityk Danych Przestrzennych & Kartograf (Spatial Analyst / Cartographer):**
+3. **Analityk Danych Przestrzennych & Kartograf (Spatial Analyst / Cartographer): Filip Sikora**
    - Dobór optymalnych układów współrzędnych (EPSG:4326 vs. EPSG:2180) pod kątem zniekształceń odległości.
    - Walidacja topologiczna geometrii poligonowych (brak luk, brak nakładania się granic).
    - Opracowanie schematu GeoJSON zgodnego z RFC 7946 dla interoperacyjności z QGIS.
 
-4. **Inżynier Jakości & DevOps (DevOps & QA Engineer):**
+4. **Inżynier Jakości & DevOps (DevOps & QA Engineer): Tomasz Piasecki**
    - Opracowanie zestawu testów integracyjnych i asercji geoprzestrzennych w `pytest`.
    - Konfiguracja środowiska kontenerowego (Dockerfile, docker-compose.yaml).
    - Przygotowanie automatycznego potoku Continuous Integration w GitHub Actions.
